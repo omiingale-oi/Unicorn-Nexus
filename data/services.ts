@@ -844,7 +844,7 @@ export const services: ServiceData[] = [
 
   {
     slug: "political-branding-reels",
-    number: "07",
+    number: "01",
     navTitle: "Political Branding & Reels",
     metaTitle: "Political Branding & Reels in Pune | Unicorn Nexus 360",
     metaDescription:
