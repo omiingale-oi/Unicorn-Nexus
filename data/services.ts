@@ -26,6 +26,7 @@ export interface ServiceData {
   navTitle: string;
   metaTitle: string;
   metaDescription: string;
+  metaKeywords?: string[];
 
   hero: {
     eyebrow: string;
@@ -837,6 +838,115 @@ export const services: ServiceData[] = [
       title: "Ready for Social Media That Works Consistently?",
       description: "Let's build a social presence that stays active, on-brand and genuinely engaging.",
       buttonText: "Start Managing My Socials",
+      buttonHref: "/contact",
+    },
+  },
+
+  {
+    slug: "political-branding-reels",
+    number: "07",
+    navTitle: "Political Branding & Reels",
+    metaTitle: "Political Branding & Reels in Pune | Unicorn Nexus 360",
+    metaDescription:
+      "Professional political reels, leader branding and social media management for political leaders in Pune and across India. Talk to Unicorn Nexus 360.",
+    metaKeywords: [
+      "political branding",
+      "political reels",
+      "political social media management",
+      "leader branding",
+      "political video content Pune",
+    ],
+
+    hero: {
+      eyebrow: "POLITICAL LEADER BRANDING",
+      title: "Political Branding & Reels for Leaders in Pune and Across India",
+      tagline: "Show Your Leadership to the People.",
+      description:
+        "We help political leaders build a professional digital image through short-form video, consistent content and managed social media pages.",
+      video: "/services/social-media-management/social-media-management.mp4",
+      videoAlt: "Social media content planning and publishing across platforms",
+    },
+
+    overview: {
+      eyebrow: "WHAT IS POLITICAL BRANDING AND REELS?",
+      title: "A Clear, Consistent Digital Image for Your Leadership",
+      description:
+        "Political Branding & Reels is a social media service from Unicorn Nexus 360. We create reels, plan content and manage Instagram, Facebook and YouTube so your work and message reach people clearly and regularly. Voters follow representatives on social platforms, where short videos can share development work, events and public messages and support recognition between elections as well as during them.",
+      image: "/services/social-media-management/social-media-management-seo.png",
+      imageAlt: "Political reel production for a leader by Unicorn Nexus 360, Pune",
+    },
+
+    features: {
+      heading: "Our Political Branding & Reels Services",
+      description:
+        "A planned social media presence built around each leader's work, message and communication needs.",
+      items: [
+        { icon: "▶", title: "Political Reels", description: "Scripting, shooting, editing, subtitles and voiceover for short-form video." },
+        { icon: "◇", title: "Leader Image & Personal Branding", description: "A consistent look, tone and message across your social platforms." },
+        { icon: "◎", title: "Event & Rally Coverage", description: "Same-day reels and highlights from events, rallies and public programmes." },
+        { icon: "▤", title: "Development Work Showcases", description: "Clear, shareable content about projects and achievements." },
+        { icon: "◧", title: "Social Media Management", description: "Content calendars, posting and page management for Instagram, Facebook and YouTube." },
+        { icon: "★", title: "Monthly Content Packages", description: "Planned, regular content for ongoing visibility." },
+      ],
+    },
+
+    benefits: {
+      heading: "Why Choose Unicorn Nexus 360",
+      description:
+        "Unicorn Nexus 360 is a digital visibility company based in Bhosari MIDC, Pune, serving clients across India. We work with government offices, including the PCMC Mayor Office, and offer Google Maps, AI marketing, digital marketing, website development and social media management under one roof.",
+      image: "/services/social-media-management/social-media-management.png",
+      imageAlt: "Social media campaign content and engagement metrics displayed on a tablet",
+      items: [
+        { title: "Built Around Each Leader", description: "Content planning tailored to each leader's needs rather than a one-size-fits-all package." },
+        { title: "Public Office Experience", description: "Experience working with public offices and institutions." },
+        { title: "Creative & Reliable Delivery", description: "A consistent process for planning, creating and publishing content." },
+        { title: "Non-Partisan Approach", description: "Content support that follows applicable Election Commission and platform guidelines." },
+      ],
+    },
+
+    process: {
+      heading: "How Our Process Works",
+      description:
+        "We consult with you, understand the local context and build a content plan around your work and communication priorities.",
+      steps: [
+        { number: "01", title: "Discover & Consult", description: "We discuss your profile, constituency, work, audience and current digital presence to identify requirements." },
+        { number: "02", title: "Identify Issues & Create", description: "We identify priority issues with you and develop a content plan, then produce reels and content around your message." },
+        { number: "03", title: "Engage", description: "We publish consistently across your social media platforms and manage the agreed content calendar." },
+        { number: "04", title: "Review & Grow", description: "We review visibility and engagement, then refine content to support a stronger connection with the public." },
+      ],
+    },
+
+    audience: {
+      description:
+        "Political Branding & Reels supports public-facing leaders and teams who want a consistent, professional digital presence.",
+      items: [
+        "Elected Representatives & Office Bearers",
+        "Political Leaders & Aspiring Candidates",
+        "Party Workers & Social Media Teams",
+        "Local Leaders in Pune & Pimpri-Chinchwad",
+        "Leaders Across Maharashtra",
+      ],
+    },
+
+    faq: {
+      heading: "Political Branding & Reels — Common Questions",
+      items: [
+        { question: "What is political branding?", answer: "Political branding builds a leader's public image through consistent messaging, visuals and communication. It helps people recognise the leader's work and values." },
+        { question: "Why are reels important for political leaders?", answer: "Reels are short and easy to watch and share. They help leaders present their work, events and messages on platforms such as Instagram and Facebook." },
+        { question: "What does a political reels service include?", answer: "It can include scripting, shooting, editing, subtitles, voiceover, event coverage and posting. Content planning and page management can also be included." },
+        { question: "Do you offer monthly packages for political leaders?", answer: "Yes. Monthly content packages are planned around the number of reels and posts you need. Contact us to discuss the options." },
+        { question: "Do you work with leaders from any party?", answer: "We work in a non-partisan way. The service focuses on building a leader's digital presence and sharing their work with the public." },
+        { question: "Do you guarantee election results or votes?", answer: "No. We support visibility, image and public connection through content. Election outcomes depend on many factors beyond social media." },
+        { question: "Which areas do you serve?", answer: "We are based in Pune and serve political leaders across Maharashtra and India." },
+      ],
+    },
+
+    cta: {
+      eyebrow: "GET STARTED",
+      title: "Build Your Digital Presence Today",
+      description:
+        "Talk to Unicorn Nexus 360 about Political Branding & Reels. Phone / WhatsApp: +91-9112151399. Address: 807 Panhalgad, Sector-12, Bhosari MIDC, Pune - 411026, Maharashtra.",
+      buttonText: "Get Started",
       buttonHref: "/contact",
     },
   },

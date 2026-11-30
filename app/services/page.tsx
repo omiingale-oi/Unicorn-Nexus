@@ -7,7 +7,7 @@ import styles from "@/app/components/services/services.module.css";
 export const metadata: Metadata = {
   title: "Our Services | Unicorn Nexus 360",
   description:
-    "Google Maps, 360° virtual tours, Google Business Profile, digital marketing, AI marketing, website development, social media and real estate marketing services across India.",
+    "Google Maps, 360° virtual tours, Google Business Profile, digital marketing, AI marketing, website development, social media, political branding and real estate marketing services across India.",
   alternates: {
     canonical: "https://www.unicornnexus360.com/services",
   },
@@ -41,8 +41,9 @@ export default function ServicesListPage() {
 
             <p className={styles.heroDescription}>
               From getting found on Google Maps to running smarter,
-              AI-supported campaigns — explore the eight services we use to
-              build a stronger, more visible business for you.
+              AI-supported campaigns — explore the services we use to build
+              stronger digital visibility for businesses, organizations and
+              leaders.
             </p>
 
           </div>

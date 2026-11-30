@@ -65,6 +65,12 @@ const services = [
   {
     name: "Social Media Management",
     href: "/services/social-media-management",
+    locations: [
+      {
+        name: "Political Branding & Reels",
+        href: "/services/political-branding-reels",
+      },
+    ],
   },
   {
     name: "Website Development",

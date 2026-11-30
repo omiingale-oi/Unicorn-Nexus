@@ -64,6 +64,10 @@ export default function Footer() {
             Social Media Management
           </Link>
 
+          <Link href="/services/political-branding-reels">
+            Political Branding &amp; Reels
+          </Link>
+
           <Link href="/services/website-development">
             Website Development
           </Link>

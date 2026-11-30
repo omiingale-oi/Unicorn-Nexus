@@ -61,6 +61,7 @@ export async function generateMetadata({
   return {
     title: service.metaTitle,
     description: service.metaDescription,
+    keywords: service.metaKeywords,
 
     alternates: { canonical: url },
 
