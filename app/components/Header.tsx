@@ -68,7 +68,7 @@ const services = [
     locations: [
       {
         name: "Political Branding & Reels",
-        href: "/services/political-branding-reels",
+        href: "/services/ocial-media-management/political-branding-reels",
       },
     ],
   },

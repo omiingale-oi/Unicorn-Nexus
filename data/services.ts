@@ -22,6 +22,7 @@ export interface ServiceFAQItem {
 
 export interface ServiceData {
   slug: string;
+  urlPath?: string;
   number: string;
   navTitle: string;
   metaTitle: string;
@@ -844,6 +845,7 @@ export const services: ServiceData[] = [
 
   {
     slug: "political-branding-reels",
+    urlPath: "/services/ocial-media-management/political-branding-reels",
     number: "01",
     navTitle: "Political Branding & Reels",
     metaTitle: "Political Branding & Reels in Pune | Unicorn Nexus 360",

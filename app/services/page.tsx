@@ -72,7 +72,7 @@ export default function ServicesListPage() {
           <div className={styles.featureGrid}>
             {services.map((service, index) => (
               <Link
-                href={`/services/${service.slug}`}
+                href={service.urlPath ?? `/services/${service.slug}`}
                 className={styles.featureCard}
                 key={service.slug}
               >

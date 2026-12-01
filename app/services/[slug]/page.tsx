@@ -56,7 +56,7 @@ export async function generateMetadata({
     return { title: "Service Not Found | Unicorn Nexus 360" };
   }
 
-  const url = `https://unicornnexus360.com/services/${service.slug}`;
+  const url = `https://unicornnexus360.com${service.urlPath ?? `/services/${service.slug}`}`;
 
   return {
     title: service.metaTitle,
@@ -116,7 +116,7 @@ export default async function ServicePage({ params }: ServicePageProps) {
     );
   }
 
-  const serviceUrl = `https://unicornnexus360.com/services/${service.slug}`;
+  const serviceUrl = `https://unicornnexus360.com${service.urlPath ?? `/services/${service.slug}`}`;
 
   const serviceSchema = {
     "@context": "https://schema.org",
