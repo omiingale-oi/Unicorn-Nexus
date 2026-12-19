@@ -57,12 +57,14 @@ begin
       'from', 'Unicorn Nexus <onboarding@resend.dev>',
       'to', jsonb_build_array(trim(inbox)),
       'reply_to', new.email,
-      'subject', 'New Enquiry - ' || regexp_replace(new.service, '\s+', ' ', 'g'),
+      -- the name keeps Gmail from bundling different clients into one conversation
+      'subject', 'New Enquiry - ' || regexp_replace(new.name || ' - ' || new.service, '\s+', ' ', 'g'),
       'html', '<div style="font-family: Arial, sans-serif; line-height: 1.6; color: #222;">'
         || '<h2 style="margin-bottom: 20px;">New Contact Enquiry</h2>'
         || '<p>You have received a new enquiry through the Unicorn Nexus website.</p>' || line
         || '<p><strong>Name:</strong><br />' || private.esc(new.name) || '</p>'
-        || '<p><strong>Phone:</strong><br />' || private.esc(new.phone) || '</p>'
+        || '<p><strong>Phone:</strong><br />' || private.esc(new.phone)
+        || '<br /><a href="tel:+91' || new.phone || '">Call</a> &nbsp;|&nbsp; <a href="https://wa.me/91' || new.phone || '">WhatsApp</a></p>'
         || '<p><strong>Email:</strong><br />' || private.esc(new.email) || '</p>'
         || '<p><strong>Service:</strong><br />' || private.esc(new.service) || '</p>'
         || '<p><strong>Message:</strong><br />' || private.esc(coalesce(new.message, 'No message provided.')) || '</p>' || line
