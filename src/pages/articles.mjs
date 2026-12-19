@@ -1,0 +1,20 @@
+// Knowledge Hub and its articles, from data/blogs.ts. Add an entry there and it appears here.
+import { blogs } from '../../data/blogs.ts';
+import * as P from '../lib/parts.mjs';
+import { SITE, esc } from '../lib/layout.mjs';
+const webp = f => f.replace(/\.(png|jpe?g)$/, '.webp'), ogName = f => f.split('/').pop().replace(/\.\w+$/, '');
+
+const hub = { path: '/knowledge-hub', title: 'Knowledge Hub', desc: 'Practical ideas, digital strategies and useful insights to help businesses improve visibility, reach customers and grow online.', og: 'knowledge-hero',
+  body: `<section class="open skyb"><div><p class="eb">Knowledge Hub</p><h1>Insights That Help Your Business Grow.</h1><p>Practical ideas, digital strategies and useful insights to help businesses improve visibility, reach customers and grow online.</p><div class="act"><a class="btn" href="#latest-articles">Explore Articles</a></div><p class="small">New insights added regularly</p></div>${P.stall}</section>
+<section class="band" id="latest-articles">${P.hd('Learn. Grow. Get Visible.', 'Explore our latest knowledge and practical digital marketing insights for modern businesses.')}<div class="arts">${blogs.map(b => `<a href="/knowledge-hub/${b.slug}"><img class="wood" src="${webp(b.image)}" alt="" loading="lazy" width="640" height="420"><p class="meta">${esc(b.category)}</p><h3>${esc(b.title)}</h3><p>${esc(b.excerpt)}</p><p class="meta2">${b.date}, ${b.readTime}</p></a>`).join('')}</div><p class="after"><b>More insights coming soon.</b> New articles on Google Maps, Digital Marketing, AI Marketing, Websites and Social Media will be added regularly.</p></section>
+${P.cta('Turn Digital Visibility Into Business Growth.', '', [['Talk to Our Team', '/contact']])}` };
+
+const list = (tag, items) => items ? `<${tag}>${items.map(i => `<li>${esc(i)}</li>`).join('')}</${tag}>` : '';
+const article = b => { const path = `/knowledge-hub/${b.slug}`, trail = [['Home', '/'], ['Knowledge Hub', '/knowledge-hub'], [b.title, path]], iso = new Date(b.date + ' UTC').toISOString().slice(0, 10);
+  return { path, title: b.title, desc: b.excerpt, type: 'article', og: ogName(b.image), date: iso,
+    schema: [{ '@context': 'https://schema.org', '@type': 'BlogPosting', headline: b.title, description: b.excerpt, image: `${SITE}/og/${ogName(b.image)}.jpg`, datePublished: iso, author: { '@id': `${SITE}/#organization` }, publisher: { '@id': `${SITE}/#organization` }, mainEntityOfPage: SITE + path }, P.crumbs(trail)],
+    body: `<div class="ride" aria-hidden="true">${P.rickshaw(46)}</div><section class="open skyb art-h"><div>${P.crumbNav([...trail.slice(0, 2), [b.category, path]])}<h1>${esc(b.title)}</h1><p>${esc(b.excerpt)}</p><p class="small">${b.date}, ${b.readTime}</p></div>${P.wood(webp(b.image), b.title, 800, 560, false)}</section>
+<div class="band read"><article><p class="big">Practical insights to help your business become more visible, discoverable and digitally stronger.</p>${b.sections ? b.sections.map(x => `<section><h2>${esc(x.heading)}</h2>${(x.paragraphs || []).map(t => `<p>${esc(t)}</p>`).join('')}${list('ol', x.orderedList)}${list('ul', x.bulletList)}</section>`).join('') : b.content.map(t => `<p>${esc(t)}</p>`).join('')}<div class="sig"><p><b>Unicorn Nexus 360°</b><br>Digital visibility. Smarter marketing. Better growth.</p><a class="btn" href="/contact">Talk to Our Team</a></div></article>
+<aside><div class="help"><h3>Ready to make your business more visible?</h3><p>Talk to Unicorn Nexus 360 about Google Maps, digital marketing, websites, social media and AI-powered solutions.</p><a class="btn" href="/contact">Get in Touch</a></div><nav aria-label="Explore"><b>Explore</b><a href="/knowledge-hub">More from Knowledge Hub</a><a href="/services/google-map-services">Google Map Services</a><a href="/services/digital-marketing">Digital Marketing</a><a href="/services/website-development">Website Development</a></nav></aside></div>
+${P.cta('Build a stronger digital presence.', '', [['Start a Conversation', '/contact']])}` }; };
+export const articlePages = [hub, ...blogs.map(article)];

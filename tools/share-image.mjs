@@ -1,0 +1,3 @@
+// Writes a page to screenshot at 1200x630 for public/og/home.jpg
+import fs from 'node:fs'; import { scene } from '../src/lib/scene.mjs';
+fs.writeFileSync(process.argv[2], `<!DOCTYPE html><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400..800&display=block"><style>${fs.readFileSync(new URL('../src/site.css', import.meta.url), 'utf8')} *{transition:none!important;animation:none!important} body{width:1200px;height:630px;overflow:hidden} .scene{width:1200px;height:630px;max-height:none}</style>${scene([0, 1, 2, 3, 4, 5, 6, 7], '0 -5 1200 630', { label: '' })}`);

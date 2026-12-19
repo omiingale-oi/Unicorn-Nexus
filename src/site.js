@@ -1,0 +1,149 @@
+// One small script for the whole site. Each block runs only where its section exists.
+const $ = (q, e = document) => e.querySelector(q), $$ = (q, e = document) => [...e.querySelectorAll(q)];
+const still = matchMedia('(prefers-reduced-motion:reduce)').matches, touch = !matchMedia('(hover:hover)').matches;
+const DB = { url: '__SUPABASE_URL__', key: '__SUPABASE_KEY__' };
+const db = (path, method = 'GET', body) => fetch(`${DB.url}/rest/v1/${path}`, { method, headers: { apikey: DB.key, ...(DB.key.startsWith('ey') ? { Authorization: `Bearer ${DB.key}` } : {}), 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: body && JSON.stringify(body) });
+
+{ const m = $('.side'); if (m) { let x = 0, y = 0; const shut = () => m.open && m.close();
+  $('.burger').onclick = () => m.showModal(); // the browser keeps the keyboard inside, closes on Escape and gives the focus back
+  m.addEventListener('click', e => { if (e.target === m || e.target.closest('a,.s-x')) shut(); }); // m itself = the dark area beside the panel
+  m.addEventListener('touchstart', e => { x = e.touches[0].clientX; y = e.touches[0].clientY; }, { passive: true });
+  m.addEventListener('touchend', e => { const t = e.changedTouches[0], dx = t.clientX - x; if (dx > 70 && dx > 2 * Math.abs(t.clientY - y)) shut(); }); // swipe it away
+  matchMedia('(min-width:1001px)').addEventListener('change', shut); addEventListener('pageshow', shut); } }
+
+// light one, dim the rest
+for (const q of ['.ind', '.wins']) { const L = $$(`${q} li`); L.forEach(l => ['pointerenter', 'click'].forEach(e => l.addEventListener(e, () => L.forEach(x => x.classList.toggle('lit', x === l))))); if (touch && q === '.ind') L.forEach(l => l.classList.add('lit')); }
+
+// homepage: a closed shop, and one clear thing to do at a time
+{ const B = $$('button.sw'), V = $('.hero .scene'), tip = $('.tip'), all = $('.all'), S = $('.start');
+  if (B.length && S) { const G = $('.guide', S), ask = $('.ask', G), next = $('.gsw', G), re = $('.re', G), name = $('#shopname'), on = b => b.getAttribute('aria-checked') === 'true'; let named = false, editing = false, cur = 0;
+    const ASK = ['Tap to open your shop', 'Now put your name on it', 'Now bring more customers', 'This is what we do for your business'];
+    const now = $('.now p', S), hand = $('.hand', G).cloneNode(true);
+    // steps 0 and 1 happen at the top; from step 2 everything happens on the board
+    const guide = () => { const n = B.filter(on).length, was = cur, off = B.find(b => !on(b)); cur = !on(B[0]) ? 0 : editing || !named ? 1 : n < 8 ? 2 : 3;
+      S.dataset.step = cur; if (cur < 2 && ask.textContent !== ASK[cur]) ask.textContent = ASK[cur]; const t = cur > 1 ? ASK[cur] : ''; if (now.textContent !== t) now.textContent = t;
+      re.textContent = cur === 1 ? 'Skip' : 'Change the name'; const next = cur === 0 ? B[0] : off; // also glows while the name box is open, for people who just scroll down
+      B.forEach(b => b.classList.toggle('glow', b === next)); if (cur === 2) { if (hand.parentElement !== next) next.append(hand); } else hand.remove();
+      // with a mouse or keyboard the cursor is placed ready; on phones that would throw the keyboard over the shop
+      if (was === 0 && cur === 1 && !touch && G.contains(document.activeElement)) name.focus({ preventScroll: true }); };
+    // glide down until every switch is in view, keeping as much of the shop on screen as possible
+    const toBoard = () => { const top = $('.top').offsetHeight, shop = V.getBoundingClientRect().top - top, end = $('.sws', S).getBoundingClientRect().bottom - innerHeight + (innerWidth <= 760 ? 84 : 28), most = $('.plate', S).getBoundingClientRect().top - top - 8; scrollBy({ top: Math.min(most, Math.max(shop, end)), behavior: still ? 'auto' : 'smooth' }); if (!touch) $('.sw.glow', S)?.focus({ preventScroll: true }); };
+    const paint = () => { const n = B.filter(on).length; V.setAttribute('class', `scene c${n}${B.map((b, i) => on(b) ? ` o${i}` : '').join('')}`); V.style.setProperty('--n', n); all.textContent = n === 8 ? 'Switch everything off' : 'Switch everything on'; guide(); };
+    const set = (b, v) => { if (b !== B[0]) named = true; b.setAttribute('aria-checked', v); paint(); $('b', tip).textContent = b.textContent; $('p', tip).innerHTML = `${b.dataset.d} <a href="${b.dataset.h}">Explore Service</a>`; };
+    B.forEach(b => b.onclick = () => set(b, !on(b)));
+    next.onclick = () => set(B[0], true);
+    V.onclick = () => { if (!on(B[0])) set(B[0], true); }; // tapping the shutter itself works too
+    all.onclick = () => { named = true; const v = !B.every(on); B.forEach((b, i) => setTimeout(() => { b.setAttribute('aria-checked', v); paint(); }, still ? 0 : i * 170)); };
+    const finish = () => { if (cur !== 1) return; named = true; editing = false; guide(); if (touch) name.blur(); setTimeout(toBoard, touch ? 350 : 60); };
+    name.addEventListener('input', () => { const v = (name.value.trim() || 'Your shop').toUpperCase(); $$('.nm').forEach(t => { t.textContent = v; t.setAttribute('font-size', Math.min(+t.dataset.s, t.dataset.w / (v.length * .62))); }); });
+    name.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); finish(); } });
+    $('.ok', G).onclick = finish; re.onclick = () => { if (cur === 1) finish(); else { editing = true; guide(); name.focus({ preventScroll: true }); } };
+    // if nothing is happening, the hand taps again, quietly
+    if (!still) setInterval(() => { if (cur === 0 || cur === 2) { S.classList.remove('nudge'); void S.offsetWidth; S.classList.add('nudge'); } }, 9000);
+    guide(); } }
+
+// 360 room. Laptops see a whole wall, so the arrows turn wall by wall. Phones see a narrow slice,
+// so there the room has one exact stop for the heading and one for each service, and always rests on a stop.
+{ const R = $('.room'); if (R) { const Q = $('.cube', R), view = $('.view', R), tell = $('.tell'), H = $$('.hot', R), info = JSON.parse('__SERVICES__'), intro = tell.innerHTML;
+  const face = h => [...Q.children].indexOf(h.parentElement) * 90 + Math.atan((parseFloat(h.style.left) - 500) / 500) * 180 / Math.PI; // the direction you look in to face a label
+  const S = [{ a: 0 }, ...H.map(h => ({ h, a: (face(h) + 360) % 360 }))].sort((a, b) => a.a - b.a), n = S.length, at = i => S[(i % n + n) % n], ang = i => at(i).a + 360 * Math.floor(i / n);
+  let yaw = 0, pit = 0, ty = 0, tp = 0, z = 540, cur = 0, x0 = null, y0 = 0, a0 = 0, p0 = 0, mv = 0, run = 0, last = 0, seen = false, slow = true, until = 0, timer = 0, small = false, W = 0;
+  const zoom = () => !small ? 540 : at(cur).h ? Math.min(460, W * 1.1) : Math.min(460, W * .82);
+  const draw = () => { view.style.perspective = `${z}px`; Q.style.transform = `translateZ(${z}px) rotateX(${pit}deg) rotateY(${yaw}deg)`; };
+  const mouse = matchMedia('(hover:hover)'), busy = () => x0 !== null || (mouse.matches && H.some(h => h.matches(':hover'))) || !!$(':focus-visible', R);
+  const loop = t => { const dt = Math.min(.05, (t - last) / 1000), ready = !still && t >= until && !busy(); last = t;
+    if (ready) { slow = true; tp = 0; if (!small) ty += 6 * dt; else if (Math.abs(ty - yaw) < .4) { stop(cur + 1); hold(6800); } } // phones: about 2 seconds of travel, then a rest
+    const k = still ? 1 : 1 - Math.exp(-dt * (slow && small ? 2.4 : 7.5)); yaw += (ty - yaw) * k; pit += (tp - pit) * k; z += (zoom() - z) * k; draw();
+    run = seen && ((!still && !small && t >= until) || Math.abs(ty - yaw) + Math.abs(tp - pit) + Math.abs(zoom() - z) / 9 > .02) ? requestAnimationFrame(loop) : 0; };
+  const go = () => { if (!run && seen) { last = performance.now() - 16; run = requestAnimationFrame(loop); } };
+  const hold = ms => { until = performance.now() + ms; clearTimeout(timer); timer = setTimeout(wake, ms + 20); };
+  const wake = () => { if (still) return; if (busy()) return hold(1500); go(); }; // after a touch the room waits a little, then carries on
+  const say = h => { H.forEach(x => x.setAttribute('aria-pressed', x === h)); if (!h) { tell.innerHTML = intro; return; } const s = info[h.dataset.s]; tell.innerHTML = '<b></b><p></p><a class="lnk">Explore Service</a>'; $('b', tell).textContent = s[0]; $('p', tell).textContent = s[1]; $('a', tell).href = s[2]; };
+  const stop = i => { cur = i; ty = ang(i); tp = 0; say(at(i).h); };
+  const near = a => { let b = 0, d = 1e9; const o = Math.floor(a / 360) * n; for (let i = o - 1; i <= o + n; i++) if (Math.abs(ang(i) - a) < d) { d = Math.abs(ang(i) - a); b = i; } return b; };
+  const short = a => ty + ((a - ty) % 360 + 540) % 360 - 180; // the same direction, reached the short way round
+  const by = () => { slow = false; tell.setAttribute('aria-live', 'polite'); };
+  const turn = d => { by(); hold(6000); if (small) stop(cur + d); else { ty = (Math.round(ty / 90) + d) * 90; tp = 0; } go(); };
+  $('.turn.a', R).onclick = () => turn(-1); $('.turn.b', R).onclick = () => turn(1);
+  R.addEventListener('pointerdown', e => { if (e.target.closest('.turn')) return; x0 = e.clientX; y0 = e.clientY; a0 = ty = yaw; p0 = tp; mv = 0; });
+  addEventListener('pointermove', e => { if (x0 === null) return; const dx = e.clientX - x0; mv = Math.max(mv, Math.abs(dx)); if (mv > 5) { by(); R.classList.add('drag'); ty = a0 - dx * .16; if (e.pointerType === 'mouse') tp = Math.max(-16, Math.min(16, p0 + (e.clientY - y0) * .08)); go(); } });
+  // letting go on a phone: rest on a stop, and even a short swipe moves on by one
+  const up = () => { if (x0 === null) return; x0 = null; R.classList.remove('drag'); if (small) { let i = near(ty); if (mv > 30 && i === cur) i += ty > a0 ? 1 : -1; stop(i); } hold(5000); go(); }; addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  H.forEach(h => h.onclick = () => { if (mv > 6) return; by(); if (small) stop(near(short(face(h)))); else { ty = yaw; say(h); } hold(10000); go(); });
+  tell.addEventListener('pointerdown', () => hold(10000));
+  R.addEventListener('focusin', e => { const h = e.target.closest('.hot'); if (h && h.matches(':focus-visible')) { by(); if (small) stop(near(short(face(h)))); else { ty = short([...Q.children].indexOf(h.parentElement) * 90); tp = 0; } view.scrollLeft = 0; hold(5000); go(); } });
+  const fit = () => { const was = small; W = R.clientWidth; small = W <= 760; R.classList.toggle('stops', small); if (small && !was) stop(near(ty)); z = zoom(); draw(); };
+  new IntersectionObserver(([e]) => { const v = e.isIntersecting; if (v && !seen) { seen = true; hold(3500); go(); } seen = v; }, { threshold: .3 }).observe(R);
+  addEventListener('resize', () => { if (R.clientWidth !== W) { fit(); go(); } }); tell.setAttribute('aria-live', 'off'); fit(); } }
+
+// sliding market street
+{ const S = $('.street'); if (S) { const I = JSON.parse('__INDUSTRIES__'), V = $('svg', S), B = $$('.bld', S), cap = $('.cap'); let cur = 0, moved = 0, x0 = null, s0 = 0;
+  const show = (i, go) => { cur = (i + 8) % 8; B.forEach((b, k) => b.classList.toggle('on', k === cur)); $('b', cap).innerHTML = I[cur]; if (go) { const k = V.getBoundingClientRect().width / 2880; S.scrollTo({ left: (cur * 360 + 180) * k - S.clientWidth / 2, behavior: still ? 'auto' : 'smooth' }); } };
+  show(0); B.forEach((b, i) => { b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && x0 === null) show(i); }); b.addEventListener('click', () => { if (moved < 6) show(i); }); });
+  const [P, N] = $$('button', cap); P.onclick = () => show(cur - 1, 1); N.onclick = () => show(cur + 1, 1);
+  S.addEventListener('pointerdown', e => { moved = 0; if (e.pointerType === 'mouse') { x0 = e.clientX; s0 = S.scrollLeft; } }); addEventListener('pointermove', e => { if (x0 === null) return; moved = Math.abs(e.clientX - x0); if (moved > 5) S.classList.add('drag'); S.scrollLeft = s0 - (e.clientX - x0); }); addEventListener('pointerup', () => { x0 = null; S.classList.remove('drag'); }); } }
+
+// the road with the rickshaw
+{ const M = $('.road'); if (M) { const A = $('.land', M), way = $('.way', A), trip = $('.trip', A); let P = null, len = 0, end = 0, small = false;
+  const at = y => { let a = 0, b = len; for (let i = 0; i < 16; i++) { const m = (a + b) / 2; P.getPointAtLength(m).y < y ? a = m : b = m; } const q = P.getPointAtLength(a), n = P.getPointAtLength(Math.min(len, a + 4)), e = P.getPointAtLength(Math.max(0, a - 4)); return { x: q.x, y: q.y, a: Math.atan2(n.y - e.y, n.x - e.x) * 180 / Math.PI }; };
+  const drive = () => { if (!P) return; const q = at(Math.min(end, Math.max(30, innerHeight * .6 - M.getBoundingClientRect().top))); trip.setAttribute('transform', `translate(${q.x.toFixed(1)} ${q.y.toFixed(1)}) rotate(${(q.a - 90).toFixed(1)}) scale(${small ? .78 : 1})`); };
+  const build = () => { const W = M.clientWidth, H = M.offsetHeight, o = M.getBoundingClientRect(); small = W <= 760; A.setAttribute('width', W); A.setAttribute('height', H); A.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const amp = small ? W * .1 : Math.min(34, W * .03), n = Math.max(3, Math.round(H / 300)), pts = [[W / 2, -20]]; for (let i = 1; i < n; i++) pts.push([W / 2 + (i % 2 ? amp : -amp), H * i / n]); pts[pts.length - 1][0] = W / 2; const last = H - 130; if (pts.at(-1)[1] > last - 90) pts.pop(); pts.push([W / 2, last]);
+    let d = `M${pts[0]}`; for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], m = (a[1] + b[1]) / 2; d += `C${a[0]} ${m} ${b[0]} ${m} ${b}`; }
+    const w = small ? 64 : 86; way.innerHTML = `<path d="${d}" fill="none" stroke="#fff" stroke-width="${w + 14}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#3d434f" stroke-width="${w}" stroke-linecap="round"/><path class="ln" d="${d}" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="26 26"/>`; P = $('.ln', way); len = P.getTotalLength();
+    const k = small ? .72 : .8; $('.shopend', A).setAttribute('transform', `translate(${W / 2 - 170 * k} ${H - 40 - 470 * k}) scale(${k})`); end = H - 40 - 230 * k - 100 * k - 46;
+    const keep = $$('.mid,.board2', M).map(e => { const b = e.getBoundingClientRect(); return [b.left - o.left, b.top - o.top, b.width, b.height]; }); let s = 7, out = ''; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647, put = [];
+    for (let i = 0; i < W * H / 9000; i++) { const t = rnd(), z = (small ? 38 : 50) + rnd() * 26, x = rnd() * (W + 60) - 30, y = 30 + rnd() * (H - 60), g = z * .62; if (keep.some(b => x > b[0] - g - 12 && x < b[0] + b[2] + g + 12 && y > b[1] - g - 8 && y < b[1] + b[3] + g + 8) || Math.abs(at(y).x - x) < w / 2 + g + 22 || (y > H - 480 * k && Math.abs(W / 2 - x) < 170 * k + g + 10) || put.some(q => Math.hypot(q[0] - x, q[1] - y) < q[2] + g)) continue; put.push([x, y, g]); out += `<use href="#${t > .94 ? 'cow' : t > .66 ? 'palm' : 'tree'}" x="${(x - z / 2).toFixed(0)}" y="${(y - z / 2).toFixed(0)}" width="${z.toFixed(0)}" height="${z.toFixed(0)}"/>`; }
+    $('.deco', A).innerHTML = out; drive(); };
+  let tick = 0; addEventListener('scroll', () => { if (!tick) tick = requestAnimationFrame(() => { tick = 0; drive(); }); }, { passive: true }); new ResizeObserver(build).observe(M); } }
+
+// article progress: the rickshaw drives as you read
+{ const r = $('main>.ride'); if (r) { const f = () => { const a = $('.read article').getBoundingClientRect(); r.style.setProperty('--p', Math.min(1, Math.max(0, (innerHeight * .5 - a.top) / a.height)).toFixed(4)); }; addEventListener('scroll', () => requestAnimationFrame(f), { passive: true }); f(); } }
+
+// contact form: saves straight into the same enquiries table as before
+{ const f = $('#contact-form'); if (f) f.addEventListener('submit', async e => { e.preventDefault(); const n = $('.note', f), b = $('.btn', f), v = Object.fromEntries([...new FormData(f)].map(([k, x]) => [k, String(x).trim()]));
+  const say = (t, ok) => { n.textContent = t; n.classList.toggle('ok', !!ok); }, bad = (k, t) => { say(t); f.elements[k].focus(); }; say('');
+  if (!/^[\p{L}\p{M}\s.'’-]+$/u.test(v.name)) return bad('name', 'Please enter a valid name using letters only.');
+  if (!/^\d{10}$/.test(v.phone)) return bad('phone', 'Phone number must contain exactly 10 digits.');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)) return bad('email', 'Please enter a valid email address.');
+  if (!v.service) return bad('service', 'Please select a service.');
+  if (v.company_site) return say('Your enquiry has been submitted successfully.', true);
+  b.disabled = true; b.textContent = 'Sending...';
+  try { const r = await db('contact_enquiries', 'POST', { name: v.name, phone: v.phone, email: v.email.toLowerCase(), service: v.service, message: v.message || null }); if (!r.ok) throw new Error(r.status); say('Your enquiry has been submitted successfully.', true); f.reset(); }
+  catch (x) { console.error('Contact form:', x); say('Unable to submit your enquiry. Please try again, or call or WhatsApp us on +91-9112151399.'); }
+  b.disabled = false; b.textContent = 'Send Enquiry'; }); }
+
+// digital business card, /qr/<id>
+{ const V = $('#vcard'); if (V) (async () => { const id = location.pathname.split('/').filter(Boolean)[1], h = $('h1', V), body = $('.vbody', V), ava = $('.ava', V);
+  const el = (t, p = {}, ...c) => { const x = Object.assign(document.createElement(t), p); x.append(...c); return x; }, web = u => /^https?:\/\//i.test(u) ? u : `https://${u.replace(/^[a-z]+:/i, '').replace(/^\/+/, '')}`;
+  const stop = (t, p, links) => { ava.textContent = '!'; h.textContent = t; document.title = t; body.append(el('p', { textContent: p }), el('div', { className: 'act', style: 'justify-content:center' }, ...links.map(([a, b]) => el('a', { className: 'btn', href: b, textContent: a })))); };
+  let c; try { const r = await db(`qr_cards?id=eq.${encodeURIComponent(id || '')}&select=*`); if (!r.ok && r.status !== 400) throw new Error(r.status); c = r.ok ? (await r.json())[0] : null; } catch (x) { console.error(x); return stop('Card could not load', 'Please check your connection and try again.', [['Try again', location.href]]); }
+  if (!c) return stop('Card not found', 'Please check the link or scan the QR code again.', [['Back to Home', '/']]);
+  if (!c.is_active) return stop('This QR Code Has Expired', `A newer QR code has been generated for ${c.business_name}. Please ask them for the updated one.`, [['Generate a New QR Code', '/qr-generator'], ['Back to Home', '/']]);
+  db(`qr_cards?id=eq.${encodeURIComponent(id)}`, 'PATCH', { scan_count: (c.scan_count || 0) + 1 }).catch(() => {});
+  const w = c.business_name.trim().split(/\s+/); ava.textContent = (w[1] ? w[0][0] + w[1][0] : w[0].slice(0, 2)).toUpperCase(); h.textContent = document.title = c.business_name; if (c.description) body.append(el('p', { textContent: c.description }));
+  const ext = { target: '_blank', rel: 'noopener noreferrer' }, acts = [], rows = [];
+  if (c.phone) acts.push(['Call', `tel:${c.phone}`], ['WhatsApp', `https://wa.me/${c.phone.replace(/\D/g, '')}`, 1]); if (c.email) acts.push(['Email', `mailto:${c.email}`]); if (c.website_url) acts.push(['Website', web(c.website_url), 1]);
+  body.append(el('div', { className: 'vacts' }, ...acts.map(([t, u, x]) => el('a', { className: 'btn', href: u, textContent: t, ...(x ? ext : {}) }))));
+  if (c.website_url) rows.push(['Website', 'Visit Site', web(c.website_url), 1]); if (c.phone) rows.push(['Phone', c.phone, `tel:${c.phone}`]); if (c.email) rows.push(['Email', c.email, `mailto:${c.email}`]); if (c.location) rows.push(['Location', 'Open map', /^https?:/i.test(c.location) ? c.location : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.location)}`, 1]);
+  body.append(el('dl', {}, ...rows.map(([k, t, u, x]) => el('div', {}, el('dt', { textContent: k }), el('dd', {}, el('a', { href: u, textContent: t, ...(x ? ext : {}) }))))));
+  const soc = [['instagram', 'Instagram', 'https://instagram.com/'], ['facebook', 'Facebook', 'https://facebook.com/'], ['linkedin', 'LinkedIn', 'https://linkedin.com/in/'], ['youtube', 'YouTube', 'https://youtube.com/@']].filter(s => c[s[0]]); if (soc.length) body.append(el('div', { className: 'vsoc' }, ...soc.map(([k, t, b]) => el('a', { textContent: t, href: /^https?:\/\//i.test(c[k].trim()) ? c[k].trim() : b + c[k].trim().replace(/^[@/]+/, ''), ...ext }))));
+  const name = c.contact_name || c.business_name, q = s => s.replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/([;,])/g, '\\$1');
+  body.append(el('button', { className: 'btn save', textContent: 'Save Contact', onclick: () => { const a = el('a', { download: `${name}.vcf`, href: URL.createObjectURL(new Blob([['BEGIN:VCARD', 'VERSION:3.0', `FN:${q(name)}`, `ORG:${q(c.business_name)}`, c.phone && `TEL;TYPE=CELL:${q(c.phone)}`, c.email && `EMAIL:${q(c.email)}`, c.website_url && `URL:${q(c.website_url)}`, 'NOTE:Created via Unicorn Nexus 360', 'END:VCARD'].filter(Boolean).join('\r\n')], { type: 'text/vcard;charset=utf-8' })) }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); } }));
+})(); }
+
+// QR generator: same table, same Google sign-in, one permanent card per account
+{ const Q = $('#qr'); if (Q && window.supabase && DB.url) { const sb = window.supabase.createClient(DB.url, DB.key), F = $('#qr-form'), K = ['business_name', 'website_url', 'contact_name', 'phone', 'description', 'instagram', 'facebook', 'linkedin', 'youtube', 'location'], cv = $('canvas', Q); let user = null, card = null;
+  const err = t => $$('.note', document).forEach(n => n.textContent = t || ''), view = v => { for (const x of ['out', 'card', 'form']) $(`[data-view=${x}]`).hidden = x !== v; Q.hidden = v === 'form'; const q = v === 'card'; cv.hidden = !q; $('.qrbox svg').toggleAttribute('hidden', q); $('.qrbox figcaption').hidden = !q; };
+  const draw = async () => { await window.QRCode.toCanvas(cv, `${location.origin}/qr/${card.id}`, { width: 512, margin: 2, errorCorrectionLevel: 'H', color: { dark: '#050505', light: '#ffffff' } }); const im = new Image(); im.src = '/logo-black.png'; try { await im.decode(); } catch { return; } const x = cv.getContext('2d'), w = cv.width * .2, h = w * im.height / im.width; x.fillStyle = '#fff'; x.fillRect((cv.width - w) / 2 - 8, (cv.height - h) / 2 - 8, w + 16, h + 16); x.drawImage(im, (cv.width - w) / 2, (cv.height - h) / 2, w, h); };
+  const form = edit => { $('.ft').textContent = edit ? 'Edit Your Digital Business Card.' : 'Create Your Digital Business Card.'; $('.fs').textContent = edit ? 'Update your information. Your existing QR code will remain unchanged.' : 'Create one permanent QR code connected to your Google account.'; $('.btn', F).textContent = edit ? 'Save Changes' : 'Generate My QR Code'; $('[data-do=cancel]').hidden = !edit; K.forEach(k => F.elements[k].value = card?.[k] || ''); F.elements.email.value = user.email; view('form'); scrollTo(0, 0); };
+  const show = async c => { card = c; $('[data-view-link]').href = `/qr/${c.id}`; view('card'); await draw(); };
+  const find = async () => { const by = (k, v) => sb.from('qr_cards').select('*').eq(k, v).eq('is_active', true).limit(1).maybeSingle(); const a = await by('user_id', user.id); if (a.error) throw a.error; if (a.data) return a.data; const b = await by('email', user.email); if (b.error) throw b.error; if (!b.data) return null; const u = await sb.from('qr_cards').update({ user_id: user.id }).eq('id', b.data.id).select('*').single(); return u.data || b.data; };
+  const start = async s => { if (!s?.user) { user = card = null; return view('out'); } if (user?.id === s.user.id) return; user = { id: s.user.id, email: (s.user.email || '').trim().toLowerCase() }; $$('.mail').forEach(m => m.textContent = user.email); try { const c = await find(); c ? await show(c) : form(false); } catch (x) { console.error(x); user = null; err('Something went wrong. Please try again.'); } };
+  sb.auth.onAuthStateChange((_, s) => setTimeout(() => start(s), 0));
+  const acts = { in: async () => { err(); const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${location.origin}/qr-generator` } }); if (error) err('Unable to sign in with Google. Please try again.'); }, out: () => sb.auth.signOut(), edit: () => form(true), cancel: () => view('card'), save: () => Object.assign(document.createElement('a'), { download: `${card.business_name || 'qr-code'}.png`, href: cv.toDataURL('image/png') }).click() };
+  document.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b) acts[b.dataset.do](); });
+  F.addEventListener('submit', async e => { e.preventDefault(); err(); const v = Object.fromEntries(K.map(k => [k, F.elements[k].value.trim() || null])); if (!v.business_name) return err('Business name is required.'); if (!v.contact_name) return err('Contact name is required.'); if (!v.phone) return err('Phone number is required.'); if (!user?.email) return err('Google account email is missing.');
+    const b = $('.btn', F), t = b.textContent; b.disabled = true; b.textContent = 'Saving...'; const row = { ...v, user_id: user.id, email: user.email, is_active: true };
+    try { if (!card) { const old = await find(); if (old) { await show(old); return; } } const r = card ? await sb.from('qr_cards').update(row).eq('id', card.id).eq('user_id', user.id).select('*').single() : await sb.from('qr_cards').insert([row]).select('*').single(); if (r.error) { const old = /duplicate/i.test(r.error.message) && await find(); if (!old) throw r.error; await show(old); } else await show(r.data); }
+    catch (x) { console.error(x); err(x.message || 'Something went wrong. Please try again.'); } finally { b.disabled = false; b.textContent = t; } }); } }
