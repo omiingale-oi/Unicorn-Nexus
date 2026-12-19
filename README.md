@@ -17,7 +17,7 @@ The build stops if any internal link, picture or redirect is broken.
 - `public/gallery/` put a photo here and it appears on the Gallery page.
 - `src/site.css` the look. `src/site.js` the interactions, contact form and QR cards.
 - `src/sound.js` every sound. They are made by the browser, so there are no audio files. `RULES` says which button makes which sound, `phrase` is the background music. Keep it calm: no hums, no constant noise, no sound tied to scrolling.
-- `supabase/functions/notify-enquiry/` sends the enquiry email.
+- `supabase/setup.sql` the whole database: enquiries, the enquiry email, and QR cards.
 
 ## Going live on Railway
 
@@ -25,14 +25,12 @@ The build stops if any internal link, picture or redirect is broken.
 2. Build command `node build.mjs`, output directory `dist`, no start command.
 3. Redirects and headers come from `dist/_redirects` and `dist/_headers`. Clean addresses come from `vercel.json`.
 
-## Enquiry email (needed before launch)
+## Database (Supabase, company account)
 
-Without this, enquiries are saved in Supabase but nobody is emailed.
-
-1. In Supabase, deploy the function `notify-enquiry` with JWT verification off. It checks its own secret.
-2. Add the secrets `RESEND_API_KEY`, `ENQUIRY_INBOX` (the address that gets enquiries) and `WEBHOOK_SECRET` (any long random text).
-3. Database, Webhooks: on INSERT into `contact_enquiries`, call the function with the header `x-webhook-secret` set to the same text.
-4. Send one test enquiry and check the inbox.
+1. New project, then SQL Editor: run `supabase/setup.sql` once.
+2. Vault: add `resend_api_key` (from Resend) and `enquiry_inbox` (the address that gets enquiries). Without them enquiries are saved but not emailed.
+3. Authentication, Providers: Google on, Email off. A card belongs to the Google account with the same email, so email sign-up must stay off.
+4. Send one test enquiry and check the inbox. Email problems show in the table `net._http_response`.
 
 ## QR sign-in
 
