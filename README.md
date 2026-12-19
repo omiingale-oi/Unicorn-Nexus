@@ -32,6 +32,8 @@ The build stops if any internal link, picture or redirect is broken.
 3. Authentication, Providers: Google on, Email off. A card belongs to the Google account with the same email, so email sign-up must stay off.
 4. Send one test enquiry and check the inbox. Email problems show in the table `net._http_response`.
 
+The free database pauses after a quiet week. `.github/workflows/keep-database-awake.yml` on the `main` branch looks something up every 6 hours so it stays awake. With the repository secret `SUPABASE_ACCESS_TOKEN` it can also wake a paused database.
+
 ## QR sign-in
 
 Supabase, Authentication, URL Configuration: add `https://<address>/qr-generator` for every address the site runs on.
