@@ -1,0 +1,52 @@
+# Supabase pauses a free database after a week with little use, which would stop the contact form and QR cards.
+# Every 6 hours this makes a few real database lookups so that never happens, and wakes the database if it is ever paused.
+# It must sit on the repository's default branch to run. Free on a public repository.
+name: Keep database awake
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/keep-database-awake.yml']
+
+permissions:
+  actions: write # only to keep this schedule switched on
+
+jobs:
+  awake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      REF: jlwcjipawbhnsyggfmsw
+      KEY: sb_publishable_wBQm_LYBPZd8OzQy7OruQw_TeWlFYTT # public, the same one every visitor's browser uses
+      TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }} # optional, only used to wake a paused database
+    steps:
+      - name: Look something up in the database
+        run: |
+          look() { curl -sS -m 20 -o /dev/null -w '%{http_code}' "https://$REF.supabase.co/rest/v1/rpc/open_card" \
+            -H "apikey: $KEY" -H 'Content-Type: application/json' \
+            -d '{"card_id":"00000000-0000-0000-0000-000000000000"}' || true; }
+          works() { for n in 1 2 3; do [ "$(look)" = 200 ] && return 0; sleep 10; done; return 1; }
+
+          if ! works; then
+            echo "::warning::The database is not answering."
+            if [ -z "$TOKEN" ]; then
+              echo "::error::Open supabase.com, choose unicorn-nexus-website and press Resume project."; exit 1
+            fi
+            status=$(curl -sS -m 30 "https://api.supabase.com/v1/projects/$REF" -H "Authorization: Bearer $TOKEN" | jq -r '.status // .message')
+            echo "Supabase says: $status"
+            if [ "$status" = INACTIVE ]; then
+              curl -sS -m 60 --fail-with-body -X POST "https://api.supabase.com/v1/projects/$REF/restore" -H "Authorization: Bearer $TOKEN"
+            fi
+            for n in $(seq 1 40); do sleep 20; [ "$(look)" = 200 ] && break; done
+            works || { echo "::error::The database is still not answering."; exit 1; }
+            echo "The database is awake again."
+          fi
+          for n in 1 2 3 4 5; do look; echo " lookup $n"; sleep 2; done
+
+      - name: Keep this schedule switched on
+        if: always() # GitHub switches off schedules in quiet public repositories after 60 days
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/keep-database-awake.yml/enable" && echo "Schedule is on"
