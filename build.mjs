@@ -8,9 +8,9 @@ import { articlePages } from './src/pages/articles.mjs';
 import { services, industries } from './src/lib/home-content.mjs';
 
 const at = p => new URL(p, import.meta.url), read = p => fs.readFileSync(at(p), 'utf8');
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL || '', key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || '';
-if (!url || !key) { const m = 'NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY are not set: the contact form and QR cards cannot work.';
-  if (process.env.RAILWAY_ENVIRONMENT_NAME || process.env.CI) { console.error('Build stopped. ' + m); process.exit(1); } console.warn('Warning: ' + m); }
+// The website's database. Both values are public: every visitor's browser receives them, and the rules in supabase/setup.sql protect the data.
+// MOCK_DB points a local preview at tools/serve.mjs --mock instead.
+const mock = process.env.MOCK_DB, url = mock || 'https://jlwcjipawbhnsyggfmsw.supabase.co', key = mock ? 'test' : 'sb_publishable_wBQm_LYBPZd8OzQy7OruQw_TeWlFYTT';
 
 fs.rmSync(at('dist/'), { recursive: true, force: true });
 fs.cpSync(at('public/'), at('dist/'), { recursive: true });

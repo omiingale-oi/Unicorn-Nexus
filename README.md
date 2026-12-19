@@ -6,7 +6,7 @@ Plain pages, no server and no packages to install. Needs Node 22.18 or newer.
 | --- | --- |
 | Build the site into `dist/` | `node build.mjs` |
 | Look at it on this computer | `node tools/serve.mjs`, then open http://localhost:4820 |
-| Same, with a pretend database | `node tools/serve.mjs --mock` (build with `NEXT_PUBLIC_SUPABASE_URL=http://localhost:4820`) |
+| Same, with a pretend database | `node tools/serve.mjs --mock` (build with `MOCK_DB=http://localhost:4820`) |
 
 The build stops if any internal link, picture or redirect is broken.
 
@@ -21,7 +21,7 @@ The build stops if any internal link, picture or redirect is broken.
 
 ## Going live on Railway
 
-1. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (same values as the old site). The build refuses to run on Railway without them.
+1. No variables are needed. The database address and its public key are in `build.mjs`. Never put a secret key there.
 2. Build command `node build.mjs`, output directory `dist`, no start command.
 3. Redirects and headers come from `dist/_redirects` and `dist/_headers`. Clean addresses come from `vercel.json`.
 
