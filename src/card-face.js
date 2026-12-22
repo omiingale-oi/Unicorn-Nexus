@@ -32,7 +32,8 @@ const FACE = (() => {
     return { call, wa, mail: good('card_email', c.email), web: good('website_url', c.website_url), map: good('location', c.location) || (/^https?:|^\W*$/i.test(c.location || '') || !good('description', c.location) ? '' : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.location)}`), instagram: good('instagram', c.instagram), facebook: good('facebook', c.facebook), linkedin: good('linkedin', c.linkedin), youtube: good('youtube', c.youtube) }; };
   // live = the scanned card, with working links. Otherwise it is only a picture of the card.
   const build = (c, { live, save } = {}) => {
-    const key = SCENE[c.design] ? c.design : LIST[0][0], n = c.business_name.trim(), u = links(c), about = CARD.good('description', c.description), who = (c.contact_name || '').trim();
+    const key = SCENE[c.design] ? c.design : LIST[0][0], n = c.business_name.trim(), u = links(c), noPhone = c.sample && !live, about = CARD.good('description', c.description), who = (c.contact_name || '').trim();
+    if (noPhone) u.call = u.wa = 'sample'; // a preview before a number is typed: shows the buttons, never a number that could be someone's
     let all = [['call', 'Call', u.call && `tel:${u.call}`], ['chat', 'WhatsApp', u.wa && `https://wa.me/${u.wa}`, 1], ['map', 'Map', u.map, 1], ['web', 'Website', u.web, 1], ['mail', 'Email', u.mail && `mailto:${u.mail}`], ['instagram', 'Instagram', u.instagram, 1], ['facebook', 'Facebook', u.facebook, 1], ['linkedin', 'LinkedIn', u.linkedin, 1], ['youtube', 'YouTube', u.youtube, 1]].filter(x => x[2]);
     const link = ([k, t, href, out], cls, text = t) => el(live ? 'a' : 'span', { className: `${cls} cf-${k}`, ...(live ? { href, ...(out ? { target: '_blank', rel: 'noopener noreferrer' } : {}) } : {}) }, el('i', {}, icon(k)), el('b', { textContent: text }));
     const take = (...ks) => { const got = all.filter(x => ks.includes(x[0])); all = all.filter(x => !ks.includes(x[0])); return got; }, wide = [];
@@ -40,7 +41,7 @@ const FACE = (() => {
     if (key === 'clean') wide.push(...take('call', 'chat', 'map').map(x => link(x, 'cf-row', { call: 'Call Us', chat: 'Message on WhatsApp', map: 'Find Us on the Map' }[x[0]])));
     if (key === 'studio') { const w = all.find(x => x[0] === 'instagram') || all.find(x => x[0] === 'youtube') || all.find(x => x[0] === 'web'); if (w) wide.push(link(take(w[0])[0], 'cf-wide', 'See My Work')); }
     const text = (t, href) => el(live ? 'a' : 'span', { textContent: t, ...(live ? { href } : {}) });
-    const info = [who && who.toLowerCase() !== n.toLowerCase() && el('b', { textContent: who }), u.call && text(c.phone, `tel:${u.call}`), u.mail && text(u.mail, `mailto:${u.mail}`)].filter(Boolean);
+    const info = [who && who.toLowerCase() !== n.toLowerCase() && el('b', { textContent: who }), u.call && text(noPhone ? '+91 XXXXX XXXXX' : c.phone, `tel:${u.call}`), u.mail && text(u.mail, `mailto:${u.mail}`)].filter(Boolean);
     return el('div', { className: `cf cfd-${key}${n.length > 34 ? ' cf-xl' : n.length > 18 ? ' cf-l' : ''}` },
       el('div', { className: 'cf-top' }, svg(SCENE[key]), el('p', { className: 'cf-ini', textContent: initials(n), ariaHidden: 'true' }), el('div', { className: 'cf-name' }, el(live ? 'h1' : 'strong', { textContent: n }), about && el('p', { textContent: about }))),
       el('div', { className: 'cf-body' }, wide.length && el('div', { className: 'cf-first' }, ...wide), all.length && el('div', { className: 'cf-acts' }, ...all.map(x => link(x, 'cf-tile'))), info.length && el('p', { className: 'cf-info' }, ...info),
