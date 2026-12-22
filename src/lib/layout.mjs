@@ -34,7 +34,7 @@ const footer = `<footer class="foot band"><div class="fgrid"><div><img src="/log
 
 const org = { '@context': 'https://schema.org', '@graph': [
   { '@type': 'Organization', '@id': `${SITE}/#organization`, name: 'Unicorn Nexus 360', url: SITE, logo: `${SITE}/logo.png`, telephone: '+91 91121 51399',
-    address: { '@type': 'PostalAddress', streetAddress: '807 Panhalgad, Sector-12, Bhosari MIDC', addressLocality: 'Pune', addressRegion: 'Maharashtra', postalCode: '411026', addressCountry: 'IN' },
+    address: { '@type': 'PostalAddress', streetAddress: 'Panhalgad, Sector-12, Bhosari MIDC', addressLocality: 'Pune', addressRegion: 'Maharashtra', postalCode: '411026', addressCountry: 'IN' },
     sameAs: ['https://www.instagram.com/unicornnexus360', 'https://www.facebook.com/people/UnicornNexus360/61583591212451/', 'https://www.linkedin.com/company/unicorn-nexus-360/'], areaServed: { '@type': 'Country', name: 'India' } },
   { '@type': 'WebSite', '@id': `${SITE}/#website`, url: SITE, name: 'Unicorn Nexus 360', publisher: { '@id': `${SITE}/#organization` }, inLanguage: 'en' }] };
 const ld = o => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;

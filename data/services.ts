@@ -947,7 +947,7 @@ export const services: ServiceData[] = [
       eyebrow: "GET STARTED",
       title: "Build Your Digital Presence Today",
       description:
-        "Talk to Unicorn Nexus 360 about Political Branding & Reels. Phone / WhatsApp: +91-9112151399. Address: 807 Panhalgad, Sector-12, Bhosari MIDC, Pune - 411026, Maharashtra.",
+        "Talk to Unicorn Nexus 360 about Political Branding & Reels. Phone / WhatsApp: +91-9112151399. Address: Panhalgad, Sector-12, Bhosari MIDC, Pune - 411026, Maharashtra.",
       buttonText: "Get Started",
       buttonHref: "/contact",
     },
