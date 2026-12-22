@@ -48,8 +48,9 @@ export const cards = items => `<ul class="why${items.length === 4 ? ' four' : ''
 export const wall = (list, cls = '') => `<ul class="wall ${cls}">${list.map(x => `<li${/pcmc|sarthak/.test(x[2]) ? ' class="ph"' : ''}><img src="/clients/${x[2]}.webp" alt="${x[0]}" loading="lazy"><div><b>${x[0]}</b>${x[1]}</div></li>`).join('')}</ul>`;
 export const quotes = list => `<div class="q">${list.map(q => `<figure><blockquote>“${q[0]}”</blockquote><figcaption>${q[1]}<span>${q[2]}</span></figcaption></figure>`).join('')}</div>`;
 
-// who to contact with a question or complaint (Privacy, Terms and Contact pages)
-export const care = tag => `<section class="careb" id="complaints"><${tag}>Questions or complaints?</${tag}><p>If you have a question or complaint about your information, a QR card or this website, please contact:</p><p><b>Nikhil Tatyasaheb Kadam</b><br>Founder, Unicorn Nexus 360<br><a href="tel:+919112151399">+91 91121 51399</a><br><a href="mailto:unicornnexus360@gmail.com">unicornnexus360@gmail.com</a></p><p>We will reply within 48 hours and solve it within one month.</p></section>`;
+// who to contact with a question or complaint (Privacy, Terms and Contact pages).
+// Only the Privacy page names the person responsible; the others show the team.
+export const care = (tag, named) => `<section class="careb" id="complaints"><${tag}>Questions or complaints?</${tag}><p>If you have a question or complaint about your information, a QR card or this website, please contact:</p><p>${named ? '<b>Nikhil Tatyasaheb Kadam</b><br>Founder, Unicorn Nexus 360' : '<b>Unicorn Nexus Team</b>'}<br><a href="tel:+919112151399">+91 91121 51399</a><br><a href="mailto:unicornnexus360@gmail.com">unicornnexus360@gmail.com</a></p><p>We will reply within 48 hours and solve it within one month.</p></section>`;
 
 const opt = ['Google Map Services', 'Google Virtual Tour 360', 'AI Marketing', 'Digital Marketing', 'GMB', 'Website Development', 'Social Media Management', 'Real Estate Marketing'];
 export const contact = tag => `<div class="cg"><div><${tag}>Let’s Talk About Your Business.</${tag}><p>${C.T.con}</p>
