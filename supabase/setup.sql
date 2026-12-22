@@ -81,12 +81,14 @@ revoke all on function private.email_enquiry() from public, anon, authenticated;
 create trigger email_enquiry after insert on public.contact_enquiries
   for each row execute function private.email_enquiry();
 
--- 3. QR business cards: one per Google account. Only the owner can list or change a card.
+-- 3. QR business cards: up to 10 per Google account. Only the owner can list, change or delete a card.
 
 create table public.qr_cards (
   id uuid primary key default gen_random_uuid(),
   user_id uuid references auth.users (id) on delete set null,
-  email text not null,
+  email text not null, -- the owner's Google email
+  card_email text -- the email shown on the card; empty means the owner's
+    check (length(card_email) <= 200 and card_email ~ '^[^\s@]+@[^\s@]+\.[^\s@]+$'),
   business_name text not null check (length(trim(business_name)) between 1 and 200),
   contact_name text, phone text, website_url text, description text, location text,
   instagram text, facebook text, linkedin text, youtube text,
@@ -96,14 +98,14 @@ create table public.qr_cards (
   check (email = lower(trim(email))),
   check (length(concat(contact_name, phone, website_url, description, location, instagram, facebook, linkedin, youtube)) <= 8000)
 );
-create unique index qr_cards_one_per_email on public.qr_cards (email) where is_active;
-create unique index qr_cards_one_per_user on public.qr_cards (user_id) where is_active;
+create index qr_cards_user_id on public.qr_cards (user_id);
+create index qr_cards_email on public.qr_cards (email);
 
 alter table public.qr_cards enable row level security;
 revoke all on public.qr_cards from anon, authenticated;
-grant select on public.qr_cards to authenticated;
-grant insert (user_id, email, business_name, contact_name, phone, website_url, description, location, instagram, facebook, linkedin, youtube, is_active),
-      update (user_id, email, business_name, contact_name, phone, website_url, description, location, instagram, facebook, linkedin, youtube, is_active)
+grant select, delete on public.qr_cards to authenticated;
+grant insert (user_id, email, card_email, business_name, contact_name, phone, website_url, description, location, instagram, facebook, linkedin, youtube, is_active),
+      update (user_id, email, card_email, business_name, contact_name, phone, website_url, description, location, instagram, facebook, linkedin, youtube, is_active)
   on public.qr_cards to authenticated;
 
 -- A card with no owner yet (brought over from the old database) goes to the Google account with its email.
@@ -114,6 +116,21 @@ create policy "Owners change their card" on public.qr_cards for update to authen
   with check (user_id = (select auth.uid()) and email = lower((select auth.jwt()) ->> 'email'));
 create policy "Signed-in people make their card" on public.qr_cards for insert to authenticated
   with check (user_id = (select auth.uid()) and email = lower((select auth.jwt()) ->> 'email'));
+create policy "Owners delete their card" on public.qr_cards for delete to authenticated
+  using (user_id = (select auth.uid()));
+
+create function private.limit_cards() returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if new.user_id is null then return new; end if;
+  perform pg_advisory_xact_lock(hashtextextended(new.user_id::text, 0)); -- two saves at the same moment are counted one after the other
+  if (select count(*) from public.qr_cards where user_id = new.user_id) >= 10 then
+    raise exception 'card limit reached';
+  end if;
+  return new;
+end $$;
+revoke all on function private.limit_cards() from public, anon, authenticated;
+create trigger limit_cards before insert on public.qr_cards
+  for each row execute function private.limit_cards();
 
 -- Scanning a QR code opens exactly one card, by its ID, and counts the scan.
 create function public.open_card(card_id uuid) returns jsonb language plpgsql volatile security definer set search_path = '' as $$
@@ -125,7 +142,9 @@ begin
     if not found then return null; end if;
     return jsonb_build_object('business_name', c.business_name, 'is_active', false);
   end if;
-  return to_jsonb(c) - 'user_id' - 'scan_count' - 'created_at';
+  -- the owner's Gmail stays private when the card has its own email
+  return (to_jsonb(c) - 'user_id' - 'scan_count' - 'created_at' - 'card_email')
+    || jsonb_build_object('email', coalesce(c.card_email, c.email));
 end $$;
 revoke all on function public.open_card(uuid) from public;
 grant execute on function public.open_card(uuid) to anon, authenticated;

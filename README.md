@@ -17,7 +17,8 @@ The build stops if any internal link, picture or redirect is broken.
 - `public/gallery/` put a photo here and it appears on the Gallery page.
 - `src/site.css` the look. `src/site.js` the interactions, contact form and QR cards.
 - `src/sound.js` every sound. They are made by the browser, so there are no audio files. `RULES` says which button makes which sound, `phrase` is the background music. Keep it calm: no hums, no constant noise, no sound tied to scrolling.
-- `supabase/setup.sql` the whole database: enquiries, the enquiry email, and QR cards.
+- `supabase/setup.sql` the whole database: enquiries, the enquiry email, and QR cards (10 for each Google account).
+- `supabase/cards-per-gmail.sql` the one-time update for a database made before 23 December 2026. Never run it after a new `setup.sql`.
 
 ## Going live on Railway
 
