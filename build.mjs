@@ -27,6 +27,11 @@ const assets = { css: asset('site', 'css', css), js: asset('site', 'js', js), so
 const pages = [...fixed(allServices), ...servicePages, ...articlePages, privacy];
 for (const p of pages) { const f = at('dist' + (p.path === '/' ? '/index' : p.path) + '.html'); fs.mkdirSync(new URL('./', f), { recursive: true }); fs.writeFileSync(f, page(p, assets)); }
 
+// The page for visitors without internet, and the small script that shows it.
+const offline = read('src/offline.html').replace('<!--AWNING-->', Array.from({ length: 10 }, (_, i) => `<path d="M${i * 40} 14h40v30a20 14 0 0 1-40 0z" fill="${i % 2 ? '#fff' : '#d42a30'}"/>`).join('')), worker = read('src/sw.js');
+fs.writeFileSync(at('dist/offline.html'), offline);
+fs.writeFileSync(at('dist/sw.js'), worker.replace('__VERSION__', createHash('sha256').update(offline + worker).digest('hex').slice(0, 10)));
+
 const open = pages.filter(p => !p.noindex);
 fs.writeFileSync(at('dist/sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${open.map(p => `<url><loc>${SITE}${p.path}</loc>${p.date ? `<lastmod>${p.date}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`);
 fs.writeFileSync(at('dist/robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
@@ -38,7 +43,7 @@ const political = '/services/social-media-management/political-branding-reels', 
 const media = read('data/services.ts').concat(read('data/blogs.ts')).match(/\/(services|knowledge-hub)\/[\w./-]+\.(png|jpe?g)/g);
 const redirects = [['/services/ocial-media-management/political-branding-reels', political], ['/services/political-branding-reels', political], ...cityRedirects, ...[...new Set([...media, '/gallery/gallery-hero.jpg', '/knowledge-hub/knowledge-hero.png'])].map(f => [f, f.replace(/\.\w+$/, '.webp')])];
 fs.writeFileSync(at('dist/_redirects'), [...redirects.map(r => `${r[0]} ${r[1]} 301`), '/qr/* /qr-card.html 200'].join('\n') + '\n');
-fs.writeFileSync(at('dist/_headers'), `/*\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: SAMEORIGIN\n  Referrer-Policy: strict-origin-when-cross-origin\n\n/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n`);
+fs.writeFileSync(at('dist/_headers'), `/*\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: SAMEORIGIN\n  Referrer-Policy: strict-origin-when-cross-origin\n\n/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n\n/sw.js\n  Cache-Control: no-cache\n`);
 
 // Stop the build if any internal link, image or redirect target is missing.
 const have = new Set(walk('dist/').map(f => f.slice(4))), ok = u => u === '/' || have.has(u) || have.has(u + '.html'), bad = new Set();

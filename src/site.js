@@ -100,6 +100,14 @@ for (const q of ['.ind', '.wins']) { const L = $$(`${q} li`); L.forEach(l => ['p
 // article progress: the rickshaw drives as you read
 { const r = $('main>.ride'); if (r) { const f = () => { const a = $('.read article').getBoundingClientRect(); r.style.setProperty('--p', Math.min(1, Math.max(0, (innerHeight * .5 - a.top) / a.height)).toFixed(4)); }; addEventListener('scroll', () => requestAnimationFrame(f), { passive: true }); f(); } }
 
+// no internet: our own page appears instead of the browser's (src/sw.js). A number left there is sent on the next visit with internet.
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(console.warn));
+{ const K = 'un-call', read = () => { try { return JSON.parse(localStorage.getItem(K)); } catch { return null; } };
+  const send = async () => { const v = read(); if (!v) return; localStorage.removeItem(K); if (!/^\d{10}$/.test(v.phone) || Date.now() - v.at > 30 * 864e5) return;
+    try { const r = await db('contact_enquiries', 'POST', { name: 'Call me back', phone: v.phone, service: 'No internet page' }); if (!r.ok) throw new Error(r.status); const t = document.createElement('p'); t.className = 'gotnum'; t.setAttribute('role', 'status'); document.body.append(t); t.textContent = 'We got your number. We will call you.'; setTimeout(() => t.remove(), 9000); }
+    catch (x) { console.error('Saved number:', x); if (!read()) localStorage.setItem(K, JSON.stringify(v)); } };
+  if (!$('#vcard')) { send(); addEventListener('online', send); } }
+
 // contact form: saves straight into the same enquiries table as before
 { const f = $('#contact-form'); if (f) f.addEventListener('submit', async e => { e.preventDefault(); const n = $('.note', f), b = $('.btn', f), v = Object.fromEntries([...new FormData(f)].map(([k, x]) => [k, String(x).trim()]));
   const say = (t, ok) => { n.textContent = t; n.classList.toggle('ok', !!ok); }, bad = (k, t) => { say(t); f.elements[k].focus(); }; say('');

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>No Internet | Unicorn Nexus 360</title>
+<style>
+@font-face{font-family:"Baloo 2";font-weight:400 800;font-display:swap;src:url(/offline-font.woff2) format("woff2")}
+:root{--ink:#2b1440;--sun:#ffcf33;--sky:#6fcdf0;--red:#d42a30;--wood:#8a4b22}*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+body{min-height:100vh;display:flex;flex-direction:column;background:var(--sky);color:var(--ink);font:400 18px/1.4 "Baloo 2",system-ui,sans-serif}
+.awn{display:block;width:100%;height:64px;flex:none}header{padding:14px 20px 0;text-align:center}header img{height:62px;width:auto;background:var(--ink);border-radius:14px;padding:7px 14px}
+main{flex:1;width:min(1040px,100%);margin:0 auto;padding:16px 20px 28px;display:grid;gap:18px 60px;align-content:center;align-items:center}
+h1{font-size:clamp(32px,8.4vw,54px);line-height:1.02;font-weight:800;text-wrap:balance}.t p{margin-top:10px;font-size:20px;font-weight:600;max-width:32ch}
+.net{display:inline-flex;align-items:center;gap:10px;margin-top:14px;padding:7px 16px 5px;border-radius:99px;background:#fff;font-weight:700;font-size:16px;line-height:1.25}.net::before{content:"";flex:none;width:12px;height:12px;border-radius:50%;background:var(--red);animation:dot 1.6s infinite}.net.on::before{background:#1f7a45;animation:none}@keyframes dot{50%{opacity:.25}}
+.box{background:#fff;border-radius:24px;padding:18px;box-shadow:0 8px 0 #2b144022}.bar{display:flex;justify-content:space-between;gap:12px;font-size:20px;font-weight:800;margin-bottom:10px}
+.doors{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;touch-action:manipulation}.door{display:flex;align-items:flex-end;justify-content:center;height:clamp(84px,14vh,112px);padding:0;border:5px solid var(--wood);border-radius:12px;background:#ffe9b0;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent}.door svg{display:block;height:88%;transform:translateY(110%);transition:transform .15s;pointer-events:none}.door.up svg{transform:none}.door.hit{background:#8fdcab}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;padding:4px 18px 0;border:0;border-radius:14px;background:var(--red);color:#fff;font:inherit;font-size:19px;font-weight:800;text-decoration:none;cursor:pointer}.btn:hover{background:var(--ink)}.btn.dark{background:var(--ink)}.btn.dark:hover{background:var(--red)}.btn.line{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}.acts{display:grid;gap:10px;margin-top:14px}
+form{display:grid;gap:8px;margin-top:16px;padding-top:16px;border-top:2px solid #2b14401f}form h2{font-size:22px;line-height:1.15}form p{font-size:16px}label{font-weight:700;font-size:16px}.num{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;font-weight:700}input{width:100%;min-height:52px;padding:8px 14px 5px;border:2px solid #b9a9c7;border-radius:12px;font:inherit;font-size:19px;color:var(--ink);background:#fff}.bad{color:#b01b21;font-weight:700}.bad:empty{display:none}.done{margin-top:14px;padding:12px 16px;border-radius:12px;background:#d6f3df;color:#0b5128;font-weight:700}
+:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+@media(min-width:800px){main{grid-template-columns:1fr 440px}.t p{font-size:23px}.t .btn{width:max-content;padding-inline:30px}}
+@media(max-width:799px){.awn{height:38px}header{padding-top:8px}header img{height:46px;padding:5px 12px;border-radius:11px}main{padding:8px 16px 20px;gap:12px;align-content:start}.t{text-align:center}h1{font-size:clamp(27px,8vw,44px)}.t p{margin:4px auto 0;font-size:18px;line-height:1.25}.t .net{margin-top:8px;padding:5px 14px 3px;font-size:15px}.t .acts{display:none}.box{padding:14px;scroll-margin:10px}.bar{margin-bottom:6px}.doors{gap:8px}.door{height:clamp(62px,11.5vh,112px)}}@media(min-width:800px){.box .call{display:none}}
+@media(max-width:799px) and (max-height:600px){#p{display:none}}
+@media(prefers-reduced-motion:reduce){.net::before{animation:none}.door svg{transition:none}}
+</style></head><body>
+<svg class="awn" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h400v18H0z" fill="#8a4b22"/><!--AWNING--></svg>
+<header><img src="/offline-logo.webp" alt="Unicorn Nexus 360" onerror="this.hidden=true"></header>
+<main><div class="t"><h1 id="h">Your internet took a tea break.</h1><p id="p">Catch some customers while you wait.</p><p class="net" id="net" role="status">Your page opens when internet is back.</p><div class="acts biz"><a class="btn dark" href="tel:+919112151399">Call Unicorn Nexus</a></div></div>
+<div class="box"><div class="bar"><span>Customers: <b id="s">0</b></span><span>Time: <b id="t">15</b></span></div><div class="doors" id="g"></div>
+<div class="acts"><button class="btn" id="go">Start the Game</button><button class="btn line biz" id="skip">Leave My Number</button><button class="btn line" id="open" hidden>Open My Page</button><a class="btn dark biz call" href="tel:+919112151399">Call Unicorn Nexus</a></div>
+<form id="f" hidden novalidate><h2>Want real customers to find your shop?</h2><p>Leave your number and we will call you. It stays on this phone or computer. We get it when your internet is back and you open our website.</p><label for="n">Mobile Number</label><div class="num">+91<input id="n" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="10-digit number" aria-describedby="e"></div><p class="bad" id="e" role="alert"></p><button class="btn">Call Me Back</button></form><p class="done" id="d" role="status" hidden></p></div></main>
+<script>
+const $ = i => document.getElementById(i), card = location.pathname.startsWith('/qr/'), form = $('f'), num = $('n');
+const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return null; } };
+let score = 0, left = 0, clock, walk, back = false, played = false;
+// Someone opening a client's QR card sees only the game. The number box and the call button are for our own website.
+if (card) { document.querySelectorAll('.biz').forEach(x => x.remove()); $('h').textContent = 'This card needs internet.'; $('p').textContent = 'Play while you wait.'; $('net').textContent = 'The card opens when internet is back.'; }
+
+const SHIRT = ['#d42a30', '#0e7c7b', '#8a4b22', '#2b1440'], SKIN = ['#c98a5e', '#a86b43', '#e0a878'];
+$('g').innerHTML = Array.from({ length: 9 }, (_, i) => `<button type="button" class="door" aria-label="Door ${i + 1}"><svg viewBox="0 0 60 64" aria-hidden="true"><path d="M8 64c0-18 10-24 22-24s22 6 22 24z" fill="${SHIRT[i % 4]}"/><circle cx="30" cy="24" r="16" fill="${SKIN[i % 3]}"/><path d="M14 22a16 16 0 0 1 32 0c-8-1-12-5-16-7-4 4-9 7-16 7z" fill="#2b1440"/><circle cx="24" cy="27" r="2" fill="#2b1440"/><circle cx="36" cy="27" r="2" fill="#2b1440"/><path d="M24 32q6 5 12 0" fill="none" stroke="#2b1440" stroke-width="2" stroke-linecap="round"/></svg></button>`).join('');
+const doors = [...$('g').children]; let at = 4; doors[4].classList.add('up'); // one customer looks out, so people see what the doors are for
+const clear = () => doors.forEach(d => d.classList.remove('up', 'hit'));
+const next = () => { clearTimeout(walk); clear(); let i; do i = Math.floor(Math.random() * 9); while (i === at); at = i; doors[i].classList.add('up'); walk = setTimeout(next, 650 + left * 25); }; // a little faster towards the end
+doors.forEach(d => d.addEventListener('pointerdown', () => hit(d))); doors.forEach(d => d.addEventListener('click', e => { if (!e.detail) hit(d); })); // click without a pointer = the keyboard
+const hit = d => { if (left <= 0 || !d.classList.contains('up') || d.classList.contains('hit')) return; d.classList.add('hit'); $('s').textContent = ++score; clearTimeout(walk); walk = setTimeout(next, 130); };
+const end = () => { clearInterval(clock); clearTimeout(walk); clear(); played = true; const best = Math.max(score, store('un-best') || 0); store('un-best', best);
+  $('h').textContent = `You caught ${score} customer${score === 1 ? '' : 's'}!`; $('p').textContent = score && score === best ? 'That is your best score.' : `Your best score is ${best}.`; $('go').textContent = 'Play Again'; if (!card && $('d').hidden) ask(); if (back) ready(); };
+$('go').onclick = () => { clearInterval(clock); score = 0; left = 15; $('s').textContent = 0; $('t').textContent = left; $('h').textContent = 'Catch the customers!'; $('p').textContent = 'Tap each one before they walk away.'; $('go').textContent = 'Start Again'; form.hidden = true; if (innerHeight < document.querySelector('.box').getBoundingClientRect().bottom) document.querySelector('.box').scrollIntoView({ block: 'start' }); next(); clock = setInterval(() => { $('t').textContent = --left; if (left <= 0) end(); }, 1000); };
+
+const ask = () => { form.hidden = false; if ($('skip')) $('skip').hidden = true; };
+if (!card) { const kept = store('un-call'), thanks = () => { form.hidden = true; $('skip').hidden = true; $('d').hidden = false; $('d').textContent = 'Saved. We will get your number when your internet is back and you open our website.'; };
+  if (kept) thanks(); $('skip').onclick = () => { if (left > 0) { left = 0; end(); } ask(); num.focus(); };
+  num.oninput = e => { if (e.isComposing) return; let v = num.value.replace(/\D/g, ''); if (v.length > 10) v = v.replace(/^0*(91)?0*(?=\d{10}$)/, '').slice(0, 10); if (v !== num.value) num.value = v; $('e').textContent = ''; };
+  form.onsubmit = e => { e.preventDefault(); const v = num.value; if (!/^[6-9]\d{9}$/.test(v) || /^(\d)\1+$/.test(v)) { $('e').textContent = v.length === 10 ? 'This is not a correct mobile number.' : `Enter 10 digits. You have typed ${v.length}.`; return num.focus(); }
+    if (!store('un-call', { phone: v, at: Date.now() })) { $('e').textContent = 'This browser cannot save your number. Please call us.'; return; } num.value = ''; thanks(); if (back) ready(); }; }
+
+// When the internet is back the page opens by itself, but never in the middle of a game or a half-typed number.
+const busy = () => left > 0 || (!form.hidden && (num.value || document.activeElement === num));
+const go = () => { if (location.pathname === '/offline.html' || location.pathname === '/offline') location.replace('/'); else location.reload(); };
+const ready = () => { $('net').classList.add('on'); $('net').textContent = busy() ? 'Your internet is back.' : 'Your internet is back. Opening your page...'; $('open').hidden = false; if (busy()) return; let last = 0; try { last = +sessionStorage.getItem('un-open') || 0; } catch {} if (Date.now() - last < 15000) { $('net').textContent = 'Your internet is back. Press Open My Page.'; return; } clearTimeout(ready.t); ready.t = setTimeout(() => { if (busy()) return ready(); try { sessionStorage.setItem('un-open', Date.now()); } catch {} go(); }, played ? 8000 : 800); };
+$('open').onclick = go;
+const check = async () => { if (back || document.hidden) return; try { const r = await fetch(`/favicon.ico?${Date.now()}`, { method: 'HEAD', cache: 'no-store', signal: AbortSignal.timeout(6000) }); if (r.ok && !back) { back = true; ready(); } } catch {} };
+addEventListener('online', check); addEventListener('offline', () => { back = false; clearTimeout(ready.t); $('net').classList.remove('on'); $('net').textContent = `${card ? 'The card' : 'Your page'} opens when internet is back.`; $('open').hidden = true; }); document.addEventListener('visibilitychange', check); setInterval(check, 4000); check();
+</script></body></html>

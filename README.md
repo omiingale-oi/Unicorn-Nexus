@@ -18,6 +18,7 @@ The build stops if any internal link, picture or redirect is broken.
 - `src/site.css` the look. `src/site.js` the interactions, contact form and QR cards.
 - `src/sound.js` every sound. They are made by the browser, so there are no audio files. `RULES` says which button makes which sound, `phrase` is the background music. Keep it calm: no hums, no constant noise, no sound tied to scrolling.
 - `supabase/setup.sql` the whole database: enquiries, the enquiry email, and QR cards (10 for each Google account).
+- `supabase/no-internet-enquiries.sql` lets the no-internet page send a phone number without an email. Run it after `setup.sql`. The page is `src/offline.html`, shown by `src/sw.js`.
 - `supabase/card-designs.sql` remembers which design a QR card uses. Run it after `setup.sql`. The designs are in `src/card-face.js` and `src/card-face.css`.
 - `supabase/card-rules.sql` what each box of a QR card accepts. Run it after `setup.sql`. The form uses the same rules from `src/card-rules.js`; change both together.
 - `supabase/cards-per-gmail.sql` the one-time update for a database made before 23 December 2026. Never run it after a new `setup.sql`.
@@ -30,7 +31,7 @@ The build stops if any internal link, picture or redirect is broken.
 
 ## Database (Supabase, company account)
 
-1. New project, then SQL Editor: run `supabase/setup.sql` once, then `supabase/card-rules.sql` and `supabase/card-designs.sql`.
+1. New project, then SQL Editor: run `supabase/setup.sql` once, then `supabase/card-rules.sql` , `supabase/card-designs.sql` and `supabase/no-internet-enquiries.sql`.
 2. Vault: add `resend_api_key` (from Resend) and `enquiry_inbox` (the address that gets enquiries). Without them enquiries are saved but not emailed.
 3. Authentication, Providers: Google on, Email off. In Google Cloud (project `unicorn-nexus-qr`) the client's redirect URIs must include `https://www.unicornnexus360.com/qr-generator`, so the Google screen names the website, and the Supabase callback as a fallback. A card belongs to the Google account with the same email, so email sign-up must stay off.
 4. Send one test enquiry and check the inbox. Email problems show in the table `net._http_response`.
