@@ -20,7 +20,7 @@ fs.cpSync(at('public/'), at('dist/'), { recursive: true });
 fs.mkdirSync(at('dist/assets/'), { recursive: true });
 const asset = (name, ext, text) => { const f = `/assets/${name}.${createHash('sha256').update(text).digest('hex').slice(0, 10)}.${ext}`; fs.writeFileSync(at('dist' + f), text); return f; };
 const json = v => JSON.stringify(v).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-const js = read('src/site.js').replace('__SUPABASE_URL__', () => url.replace(/\/$/, '')).replace('__SUPABASE_KEY__', () => key).replace('__GOOGLE_ID__', () => googleId).replace('__SERVICES__', () => json(services.map(s => [s.t, s.d, s.h]))).replace('__INDUSTRIES__', () => json(industries.map(i => i[0])));
+const js = (read('src/card-rules.js') + read('src/site.js')).replace('__SUPABASE_URL__', () => url.replace(/\/$/, '')).replace('__SUPABASE_KEY__', () => key).replace('__GOOGLE_ID__', () => googleId).replace('__SERVICES__', () => json(services.map(s => [s.t, s.d, s.h]))).replace('__INDUSTRIES__', () => json(industries.map(i => i[0])));
 const css = read('src/site.css').replace(/\/\*[^]*?\*\//g, '').replace(/\n+/g, '');
 const assets = { css: asset('site', 'css', css), js: asset('site', 'js', js), sound: asset('sound', 'js', read('src/sound.js').replace(/^\s*\/\/.*$/gm, '').replace(/\n\s*/g, '\n')) };
 
