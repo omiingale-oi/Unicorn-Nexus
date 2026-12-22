@@ -12,13 +12,15 @@ const at = p => new URL(p, import.meta.url), read = p => fs.readFileSync(at(p), 
 // The website's database. Both values are public: every visitor's browser receives them, and the rules in supabase/setup.sql protect the data.
 // MOCK_DB points a local preview at tools/serve.mjs --mock instead.
 const mock = process.env.MOCK_DB, url = mock || 'https://jlwcjipawbhnsyggfmsw.supabase.co', key = mock ? 'test' : 'sb_publishable_wBQm_LYBPZd8OzQy7OruQw_TeWlFYTT';
+// Also public. Google Cloud project unicorn-nexus-qr, client "Unicorn Nexus QR Web". Its redirect URIs must include <site>/qr-generator.
+const googleId = mock ? '' : '587184927583-ofln83muk6qce3va3lcjp38caoff411r.apps.googleusercontent.com';
 
 fs.rmSync(at('dist/'), { recursive: true, force: true });
 fs.cpSync(at('public/'), at('dist/'), { recursive: true });
 fs.mkdirSync(at('dist/assets/'), { recursive: true });
 const asset = (name, ext, text) => { const f = `/assets/${name}.${createHash('sha256').update(text).digest('hex').slice(0, 10)}.${ext}`; fs.writeFileSync(at('dist' + f), text); return f; };
 const json = v => JSON.stringify(v).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-const js = read('src/site.js').replace('__SUPABASE_URL__', () => url.replace(/\/$/, '')).replace('__SUPABASE_KEY__', () => key).replace('__SERVICES__', () => json(services.map(s => [s.t, s.d, s.h]))).replace('__INDUSTRIES__', () => json(industries.map(i => i[0])));
+const js = read('src/site.js').replace('__SUPABASE_URL__', () => url.replace(/\/$/, '')).replace('__SUPABASE_KEY__', () => key).replace('__GOOGLE_ID__', () => googleId).replace('__SERVICES__', () => json(services.map(s => [s.t, s.d, s.h]))).replace('__INDUSTRIES__', () => json(industries.map(i => i[0])));
 const css = read('src/site.css').replace(/\/\*[^]*?\*\//g, '').replace(/\n+/g, '');
 const assets = { css: asset('site', 'css', css), js: asset('site', 'js', js), sound: asset('sound', 'js', read('src/sound.js').replace(/^\s*\/\/.*$/gm, '').replace(/\n\s*/g, '\n')) };
 

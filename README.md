@@ -29,7 +29,7 @@ The build stops if any internal link, picture or redirect is broken.
 
 1. New project, then SQL Editor: run `supabase/setup.sql` once.
 2. Vault: add `resend_api_key` (from Resend) and `enquiry_inbox` (the address that gets enquiries). Without them enquiries are saved but not emailed.
-3. Authentication, Providers: Google on, Email off. A card belongs to the Google account with the same email, so email sign-up must stay off.
+3. Authentication, Providers: Google on, Email off. In Google Cloud (project `unicorn-nexus-qr`) the client's redirect URIs must include `https://www.unicornnexus360.com/qr-generator`, so the Google screen names the website, and the Supabase callback as a fallback. A card belongs to the Google account with the same email, so email sign-up must stay off.
 4. Send one test enquiry and check the inbox. Email problems show in the table `net._http_response`.
 
 The free database pauses after a quiet week. `.github/workflows/keep-database-awake.yml` on the `main` branch looks something up every 6 hours so it stays awake. With the repository secret `SUPABASE_ACCESS_TOKEN` it can also wake a paused database.
