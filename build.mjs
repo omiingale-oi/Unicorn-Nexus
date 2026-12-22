@@ -6,6 +6,7 @@ import { fixed } from './src/pages/main.mjs';
 import { servicePages, allServices, cityRedirects } from './src/pages/services.mjs';
 import { articlePages } from './src/pages/articles.mjs';
 import { privacy } from './src/pages/privacy.mjs';
+import { terms } from './src/pages/terms.mjs';
 import { services, industries } from './src/lib/home-content.mjs';
 
 const at = p => new URL(p, import.meta.url), read = p => fs.readFileSync(at(p), 'utf8');
@@ -24,7 +25,7 @@ const js = (read('src/card-rules.js') + read('src/card-face.js') + read('src/sit
 const css = (read('src/site.css') + read('src/card-face.css')).replace(/\/\*[^]*?\*\//g, '').replace(/\n+/g, '');
 const assets = { css: asset('site', 'css', css), js: asset('site', 'js', js), sound: asset('sound', 'js', read('src/sound.js').replace(/^\s*\/\/.*$/gm, '').replace(/\n\s*/g, '\n')) };
 
-const pages = [...fixed(allServices), ...servicePages, ...articlePages, privacy];
+const pages = [...fixed(allServices), ...servicePages, ...articlePages, privacy, terms];
 for (const p of pages) { const f = at('dist' + (p.path === '/' ? '/index' : p.path) + '.html'); fs.mkdirSync(new URL('./', f), { recursive: true }); fs.writeFileSync(f, page(p, assets)); }
 
 // The page for visitors without internet, and the small script that shows it.

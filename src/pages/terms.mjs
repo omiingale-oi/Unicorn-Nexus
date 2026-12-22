@@ -1,0 +1,17 @@
+// Terms and conditions. Keep them true: change them when the services or the QR generator change.
+import * as P from '../lib/parts.mjs';
+const trail = [['Home', '/'], ['Terms and Conditions', '/terms']], ul = (...i) => `<ul>${i.map(x => `<li>${x}</li>`).join('')}</ul>`, p = t => `<p>${t}</p>`, sec = (h, ...b) => `<section><h2>${h}</h2>${b.join('')}</section>`;
+
+export const terms = { path: '/terms', title: 'Terms and Conditions', desc: 'The simple rules for using the Unicorn Nexus 360 website and its free QR Generator for digital business cards.', schema: [P.crumbs(trail)],
+  body: `<section class="open skyb art-h"><div>${P.crumbNav(trail)}<h1>Terms and Conditions</h1><p>The simple rules for using this website and the QR Generator.</p><p class="small">Last updated: 23 December 2026</p></div></section>
+<div class="band read"><article><p class="big">By using this website or making a QR card, you agree to these terms. If you do not agree, please do not use them.</p>
+${sec('Who we are', p('This website, www.unicornnexus360.com, is run by Unicorn Nexus 360, Panhalgad, Sector-12, Bhosari MIDC, Pune - 411026, Maharashtra, India.'))}
+${sec('Our services', p('This website gives general information about our services. We do not take payments on this website. The work, price, payment and cancellation terms are agreed with you directly before we start.'), p('Google, social media platforms and other companies control their own results. We cannot promise a fixed ranking, number of customers or amount of sales.'))}
+${sec('When you make a QR card', p('The QR Generator is free to use now. You can make up to 10 cards with one Gmail. Please follow these rules:'), ul('Add only true details.', 'Use only names, phone numbers, emails, links and logos that are yours, or that you have permission to use.', 'Do not pretend to be another person or business.', 'Do not use a card for anything illegal, harmful or misleading.'), p('You are responsible for what you write on your card. <b>Your card is public,</b> so anyone with the QR code or link can see it.'), p('We may remove a card that breaks these rules, or when we receive a genuine complaint about it. If a card is deleted, its QR code stops working. Please scan and check your QR code before you print it.'))}
+${sec('Our content', p('The words, pictures, designs and logo on this website belong to Unicorn Nexus 360 or are used with permission. Client names and logos belong to those clients. Please ask us before you copy or use them.'))}
+${sec('Other websites', p('Our website and QR cards can link to other websites and apps. We do not control them and are not responsible for what they show or do.'))}
+${sec('If something goes wrong', p('We work to keep this website and the QR cards correct and available, but we cannot promise that they will always work without a break or a mistake. As far as the law allows, we are not responsible for losses caused by using this website or a QR card. Nothing here removes any right the law gives you.'))}
+${sec('Law', p('These terms follow the laws of India. Any dispute will be handled by the courts in Pune, Maharashtra, unless the law says otherwise.'))}
+${sec('Changes to these terms', p('If we change these terms, we will update this page and the date at the top. Our <a href="/privacy-policy">Privacy Policy</a> explains how we use your information.'))}
+${P.care('h2')}
+</article></div>` };

@@ -48,6 +48,9 @@ export const cards = items => `<ul class="why${items.length === 4 ? ' four' : ''
 export const wall = (list, cls = '') => `<ul class="wall ${cls}">${list.map(x => `<li${/pcmc|sarthak/.test(x[2]) ? ' class="ph"' : ''}><img src="/clients/${x[2]}.webp" alt="${x[0]}" loading="lazy"><div><b>${x[0]}</b>${x[1]}</div></li>`).join('')}</ul>`;
 export const quotes = list => `<div class="q">${list.map(q => `<figure><blockquote>“${q[0]}”</blockquote><figcaption>${q[1]}<span>${q[2]}</span></figcaption></figure>`).join('')}</div>`;
 
+// who to contact with a question or complaint (Privacy, Terms and Contact pages)
+export const care = tag => `<section class="careb" id="complaints"><${tag}>Questions or complaints?</${tag}><p>If you have a question or complaint about your information, a QR card or this website, please contact:</p><p><b>Nikhil Tatyasaheb Kadam</b><br>Founder, Unicorn Nexus 360<br><a href="tel:+919112151399">+91 91121 51399</a><br><a href="mailto:unicornnexus360@gmail.com">unicornnexus360@gmail.com</a></p><p>We will reply within 48 hours and solve it within one month.</p></section>`;
+
 const opt = ['Google Map Services', 'Google Virtual Tour 360', 'AI Marketing', 'Digital Marketing', 'GMB', 'Website Development', 'Social Media Management', 'Real Estate Marketing'];
 export const contact = tag => `<div class="cg"><div><${tag}>Let’s Talk About Your Business.</${tag}><p>${C.T.con}</p>
 <dl class="office"><dt>Our Office</dt><dd>Unicorn Nexus<br>Panhalgad, Sector-12,<br>Bhosari MIDC, Pune - 411026,<br>Maharashtra, India</dd><dt>Call us</dt><dd><a href="tel:+919112151399">+91-9112151399</a></dd><dt>WhatsApp</dt><dd><a href="https://wa.me/919112151399" target="_blank" rel="noopener">Start a conversation on WhatsApp</a></dd><dt>Office working hours</dt><dd>Monday – Saturday, 9:30 AM – 7:30 PM</dd><dt>Online enquiries</dt><dd>Monday – Sunday, 24/7</dd></dl></div>
@@ -56,7 +59,7 @@ export const contact = tag => `<div class="cg"><div><${tag}>Let’s Talk About Y
 <label>Service you’re interested in<select name="service" required><option value="">Select a service</option>${opt.map(o => `<option>${o}</option>`).join('')}</select></label>
 <label>Your message<textarea name="message" rows="4" placeholder="Tell us about your business and what you need..."></textarea></label>
 <label class="hp" aria-hidden="true">Leave this empty<input name="company_site" tabindex="-1" autocomplete="off"></label>
-<button class="btn">Send Enquiry</button><p class="note" role="alert"></p></form></div>`;
+<p class="usenote">We use these details only to contact you about your enquiry. See our <a href="/privacy-policy">Privacy Policy</a>.</p><button class="btn">Send Enquiry</button><p class="note" role="alert"></p></form></div>`;
 
 // --- small illustrations ---------------------------------------------------
 const base = (x, y, w, h, label, inner) => `<svg class="art" viewBox="${x} ${y} ${w} ${h}" role="img" aria-label="${label}">${inner}</svg>`;

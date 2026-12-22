@@ -25,11 +25,11 @@ const header = path => `<a class="skip" href="#main">Skip to content</a>
 <nav class="nav" aria-label="Main">${nav(path, true)}<a class="btn small" href="/contact">Contact</a></nav>
 <button type="button" class="burger" aria-haspopup="dialog" aria-controls="menu">Menu<span><i></i><i></i></span></button>${side(path)}</header>`;
 
-const footer = `<footer class="foot band"><div class="fgrid"><div><img src="/logo.webp" width="560" height="209" alt="Unicorn Nexus 360" loading="lazy"><p>${T.foot}</p></div>
+const footer = `<footer class="foot band"><div class="fgrid"><div><img src="/logo.webp" width="560" height="209" alt="Unicorn Nexus 360" loading="lazy"><p>${T.foot}</p><p class="ofadr">Unicorn Nexus 360<br>Panhalgad, Sector-12, Bhosari MIDC,<br>Pune - 411026, Maharashtra, India</p></div>
 <nav aria-label="Quick links"><b>Quick Links</b><a href="/">Home</a><a href="/about">About</a><a href="/services">Services</a><a href="/gallery">Gallery</a><a href="/knowledge-hub">Knowledge Hub</a><a href="/qr-generator">QR Generator</a><a href="/contact">Contact</a></nav>
 <nav aria-label="Services"><b>Services</b>${S.map(s => `<a href="${s.h}">${s.t}</a>`).join('')}<a href="${POLITICAL}">Political Branding &amp; Reels</a></nav>
 <nav aria-label="Contact"><b>Contact</b><a href="tel:+919112151399">+91-9112151399</a><a href="/contact#contact-form">Send an enquiry</a><a href="https://wa.me/919112151399">WhatsApp</a><b>Follow Us</b><a href="https://www.instagram.com/unicornnexus360">Instagram</a><a href="https://www.facebook.com/people/UnicornNexus360/61583591212451/">Facebook</a><a href="https://www.linkedin.com/company/unicorn-nexus-360/">LinkedIn</a></nav></div>
-<p class="copy">© ${new Date().getFullYear()} Unicorn Nexus 360. All Rights Reserved. <a href="/privacy-policy">Privacy Policy</a></p></footer>
+<p class="copy">© ${new Date().getFullYear()} Unicorn Nexus 360. All Rights Reserved. <a href="/privacy-policy">Privacy Policy</a> · <a href="/terms">Terms and Conditions</a></p></footer>
 <a class="wa" href="https://wa.me/919112151399?text=${encodeURIComponent('Hello Unicorn Nexus, I would like to know more about your services.')}" target="_blank" rel="noopener" aria-label="Chat with Unicorn Nexus on WhatsApp">${waIcon}</a>`;
 
 const org = { '@context': 'https://schema.org', '@graph': [
