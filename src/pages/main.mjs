@@ -4,6 +4,7 @@ import * as C from '../lib/home-content.mjs';
 import * as P from '../lib/parts.mjs';
 import { scene } from '../lib/scene.mjs';
 import { story, ic } from '../lib/qr-art.mjs';
+import { forWork } from './cards.mjs';
 import { fronts } from '../lib/street.mjs';
 import { SITE, esc } from '../lib/layout.mjs';
 const T = C.T, svc = C.services.map((s, i) => [s.t, s.d, s.h, i]);
@@ -77,6 +78,7 @@ const qrGenerator = { path: '/qr-generator', title: 'Free Digital Visiting Card 
 ${story}<figure class="qrbox wood" hidden><canvas width="512" height="512"></canvas><figcaption>This QR code stays the same when you update your information.</figcaption></figure></section>
 <section class="band how"><h2>How It Works.</h2><ol><li>${ic.form}<h3>Fill In Your Details</h3><p>Add your name and phone, and choose a design.</p></li><li>${ic.user}<h3>Sign In to Save</h3><p>Choose your Gmail. Your QR code is ready.</p></li><li>${ic.qr}<h3>Print or Share Your QR</h3><p>Put it on your counter, visiting card or WhatsApp.</p></li></ol><div class="same"><div class="same-q wood" aria-hidden="true">${ic.qr}</div><div><h3>Already Printed Your QR? No Problem.</h3><p>Change your phone, address or design any time. The same printed QR shows the new details.</p><p class="same-n" aria-hidden="true"><s>Old Number</s><b>New Number</b></p><p><b>Only deleting the card stops its QR.</b> You can make up to 10 cards with one Gmail.</p></div></div></section>
 <section class="band pale two-c asked"><h2>Questions People Ask.</h2>${P.faq(cardQuestions)}</section>
+<section class="band asked">${forWork()}</section>
 <section class="band skyb" data-view="list" hidden>${who}<h2>Your QR Cards.</h2><p class="said" role="status"></p><p class="note" role="alert"></p><ul class="mine"></ul><p class="used"></p></section>
 <section class="band sun" data-view="form" hidden>${who}<div class="cg"><div class="fl"><h2 class="ft">Create Your Digital Business Card.</h2><p class="fs"></p><figure class="pv" aria-hidden="true" inert><div class="pv-in"></div><figcaption>People will see this after they scan.</figcaption></figure></div>
 <form id="qr-form" novalidate>${field('business_name', 'Business Name', 'Your Business Name', 1, ' maxlength="80" autocomplete="organization"')}<div class="two">${field('contact_name', 'Contact Name', 'Who should visitors save?', 1, ' maxlength="60" autocomplete="name"')}<div class="fb"><label>Mobile Number *<span class="tel"><i>+91</i><input name="phone" type="tel" inputmode="numeric" placeholder="10-digit number" autocomplete="tel-national" aria-describedby="e-phone" required></span></label>${fe('phone')}</div></div><div class="fb"><label>Email on Card *<input name="card_email" type="email" maxlength="200" autocomplete="off" required aria-describedby="mail-tip e-card_email"><small id="mail-tip">Everyone who opens the card can see this email. You can change it.</small></label>${fe('card_email')}</div>

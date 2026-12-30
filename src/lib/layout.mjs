@@ -25,12 +25,13 @@ const header = path => `<a class="skip" href="#main">Skip to content</a>
 <nav class="nav" aria-label="Main">${nav(path, true)}<a class="btn small" href="/contact">Contact</a></nav>
 <button type="button" class="burger" aria-haspopup="dialog" aria-controls="menu">Menu<span><i></i><i></i></span></button>${side(path)}</header>`;
 
+const hello = encodeURIComponent('Hello Unicorn Nexus, I would like to know more about your services.');
 const footer = `<footer class="foot band"><div class="fgrid"><div><img src="/logo.webp" width="560" height="209" alt="Unicorn Nexus 360" loading="lazy"><p>${T.foot}</p><p class="ofadr">Unicorn Nexus 360<br>Panhalgad, Sector-12, Bhosari MIDC,<br>Pune - 411026, Maharashtra, India</p></div>
-<nav aria-label="Quick links"><b>Quick Links</b><a href="/">Home</a><a href="/about">About</a><a href="/services">Services</a><a href="/gallery">Gallery</a><a href="/knowledge-hub">Knowledge Hub</a><a href="/qr-generator">QR Generator</a><a href="/contact">Contact</a></nav>
+<nav aria-label="Quick links"><b>Quick Links</b><a href="/">Home</a><a href="/about">About</a><a href="/services">Services</a><a href="/gallery">Gallery</a><a href="/knowledge-hub">Knowledge Hub</a><a href="/qr-generator">QR Generator</a><a href="/contact">Contact</a><b>Free Digital Card</b><a href="/digital-visiting-card-for-shops">For Shops</a><a href="/digital-visiting-card-for-doctors">For Doctors</a><a href="/digital-visiting-card-for-real-estate-agents">For Property Agents</a></nav>
 <nav aria-label="Services"><b>Services</b>${S.map(s => `<a href="${s.h}">${s.t}</a>`).join('')}<a href="${POLITICAL}">Political Branding &amp; Reels</a></nav>
 <nav aria-label="Contact"><b>Contact</b><a href="tel:+919112151399">+91-9112151399</a><a href="/contact#contact-form">Send an enquiry</a><a href="https://wa.me/919112151399">WhatsApp</a><b>Follow Us</b><a href="https://www.instagram.com/unicornnexus360">Instagram</a><a href="https://www.facebook.com/people/UnicornNexus360/61583591212451/">Facebook</a><a href="https://www.linkedin.com/company/unicorn-nexus-360/">LinkedIn</a></nav></div>
 <p class="copy">© ${new Date().getFullYear()} Unicorn Nexus 360. All Rights Reserved. <a href="/privacy-policy">Privacy Policy</a> · <a href="/terms">Terms and Conditions</a></p></footer>
-<a class="wa" href="https://wa.me/919112151399?text=${encodeURIComponent('Hello Unicorn Nexus, I would like to know more about your services.')}" target="_blank" rel="noopener" aria-label="Chat with Unicorn Nexus on WhatsApp">${waIcon}</a>`;
+<a class="wa" href="https://wa.me/919112151399?text=${hello}" target="_blank" rel="noopener" aria-label="Chat with Unicorn Nexus on WhatsApp">${waIcon}</a>`;
 
 const org = { '@context': 'https://schema.org', '@graph': [
   { '@type': 'Organization', '@id': `${SITE}/#organization`, name: 'Unicorn Nexus 360', url: SITE, logo: `${SITE}/logo.png`, telephone: '+91 91121 51399',
@@ -41,12 +42,12 @@ const ld = o => `<script type="application/ld+json">${JSON.stringify(o).replace(
 export const crumbs = list => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: list.map(([name, url], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + url })) });
 
 // assets is filled in by build.mjs: { css, js } with fingerprinted file names
-export const page = ({ path, title, desc, body, keywords, og = 'home', ogTitle = title, ogDesc = desc, type = 'website', schema = [], scripts = [], noindex, cls = '' }, assets) => {
+export const page = ({ path, title, desc, body, keywords, og = 'home', ogTitle = title, ogDesc = desc, type = 'website', schema = [], scripts = [], noindex, cls = '', chat }, assets) => {
   const full = /unicorn nexus/i.test(title) ? title : `${title} | Unicorn Nexus`, url = SITE + (path === '/' ? '/' : path), img = `${SITE}/og/${og}.jpg`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(full)}</title>
 <meta name="description" content="${esc(desc)}">${keywords ? `<meta name="keywords" content="${esc(keywords.join(', '))}">` : ''}${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${url}">`}${path === '/' ? '<meta name="google-site-verification" content="TcoKitACyGM-oAtsjyFk5DTzDumvtn9gT40znS5cM_Q">' : ''}
 <meta property="og:title" content="${esc(ogTitle)}"><meta property="og:description" content="${esc(ogDesc)}"><meta property="og:url" content="${url}"><meta property="og:site_name" content="Unicorn Nexus 360"><meta property="og:type" content="${type}"><meta property="og:image" content="${img}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(ogTitle)}"><meta name="twitter:description" content="${esc(ogDesc)}"><meta name="twitter:image" content="${img}">
 <meta name="theme-color" content="#2b1440"><link rel="icon" href="/favicon.ico"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400..800&display=swap"><link rel="stylesheet" href="${assets.css}">
-${[org, ...schema].map(ld).join('')}</head><body${cls ? ` class="${cls}"` : ''}>${header(path)}<main id="main">${body}</main>${footer}${scripts.map(s => `<script src="${s}" defer></script>`).join('')}<script src="${assets.js}" defer></script><script src="${assets.sound}" defer></script></body></html>`;
+${[org, ...schema].map(ld).join('')}</head><body${cls ? ` class="${cls}"` : ''}>${header(path)}<main id="main">${body}</main>${chat ? footer.replace(hello, encodeURIComponent(chat)) : footer}${scripts.map(s => `<script src="${s}" defer></script>`).join('')}<script src="${assets.js}" defer></script><script src="${assets.sound}" defer></script></body></html>`;
 };

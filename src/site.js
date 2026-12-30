@@ -108,6 +108,9 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
     catch (x) { console.error('Saved number:', x); if (!read()) localStorage.setItem(K, JSON.stringify(v)); } };
   if (!$('#vcard')) { send(); addEventListener('online', send); } }
 
+// a sample card on the pages for shops, doctors and property agents
+$$('[data-face]').forEach(x => x.append(FACE.build({ ...JSON.parse(x.dataset.face), sample: true })));
+
 // contact form: saves straight into the same enquiries table as before
 { const f = $('#contact-form'); if (f) f.addEventListener('submit', async e => { e.preventDefault(); const n = $('.note', f), b = $('.btn', f), v = Object.fromEntries([...new FormData(f)].map(([k, x]) => [k, String(x).trim()]));
   const say = (t, ok) => { n.textContent = t; n.classList.toggle('ok', !!ok); }, bad = (k, t) => { say(t); f.elements[k].focus(); }; say('');
@@ -142,7 +145,7 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
   const google = async () => { const rnd = () => Array.from(crypto.getRandomValues(new Uint8Array(24)), b => b.toString(16).padStart(2, '0')).join(''), state = rnd(), nonce = rnd(), hash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(nonce))), b => b.toString(16).padStart(2, '0')).join(''); sessionStorage.setItem('un-google', JSON.stringify({ state, nonce })); location.href = `https://accounts.google.com/o/oauth2/v2/auth?${new URLSearchParams({ client_id: GOOGLE, redirect_uri: `${location.origin}/qr-generator`, response_type: 'id_token', scope: 'openid email profile', prompt: 'select_account', state, nonce: hash })}`; };
   const sb = window.supabase.createClient(DB.url, DB.key), F = $('#qr-form'), ask = $('.sure'), MAX = 10, K = ['business_name', 'website_url', 'contact_name', 'phone', 'card_email', 'description', 'instagram', 'facebook', 'linkedin', 'youtube', 'location'], cv = $('canvas', Q); let user = null, cards = [], card = null, returning = !!token;
   const OOPS = 'Something went wrong. Please check your connection and try again.', table = () => sb.from('qr_cards'), err = t => $$('.note').forEach(n => n.textContent = t || ''), said = t => $$('.said').forEach(n => n.textContent = t || '');
-  const view = v => { document.documentElement.classList.remove('back'); for (const x of ['out', 'first', 'list', 'card', 'form']) $(`[data-view=${x}]`).hidden = x !== v; const intro = v === 'out' || v === 'first'; Q.hidden = !intro && v !== 'card'; $('.story').hidden = $('.how').hidden = $('.asked').hidden = !intro; $('.qrbox').hidden = v !== 'card'; };
+  const view = v => { document.documentElement.classList.remove('back'); for (const x of ['out', 'first', 'list', 'card', 'form']) $(`[data-view=${x}]`).hidden = x !== v; const intro = v === 'out' || v === 'first'; Q.hidden = !intro && v !== 'card'; $('.story').hidden = $('.how').hidden = !intro; $$('.asked').forEach(x => x.hidden = !intro); $('.qrbox').hidden = v !== 'card'; };
   const draw = async (cv, c) => { await window.QRCode.toCanvas(cv, `${location.origin}/qr/${c.id}`, { width: 512, margin: 2, errorCorrectionLevel: 'H', color: { dark: '#050505', light: '#ffffff' } }); const im = new Image(); im.src = '/logo-black.png'; try { await im.decode(); } catch { return; } const x = cv.getContext('2d'), w = cv.width * .2, h = w * im.height / im.width; x.fillStyle = '#fff'; x.fillRect((cv.width - w) / 2 - 8, (cv.height - h) / 2 - 8, w + 16, h + 16); x.drawImage(im, (cv.width - w) / 2, (cv.height - h) / 2, w, h); };
   const pick = c => { card = c; $$('.cn').forEach(n => n.textContent = c?.business_name || ''); };
   // the preview and the five small pictures show the real card with what has been typed so far
