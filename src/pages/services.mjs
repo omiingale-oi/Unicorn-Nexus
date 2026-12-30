@@ -33,11 +33,14 @@ ${cities.length ? `<nav class="band stones" aria-label="Cities">${cities.map(([n
 ${P.cta(esc(d.cta.title), esc(d.cta.description), [[esc(d.cta.buttonText), '/contact'], ['Back to Services', '/services']], esc(d.cta.eyebrow))}` };
 };
 
+// When each service video was first added to the website (Google wants date, time and time zone).
+const videoAdded = v => v.includes('google-virtual-tour-360') ? '2026-10-12T12:31:25+05:30' : '2026-09-01T11:46:10+05:30';
+
 const servicePage = s => { const k = SWITCH[s.slug], path = url(s);
   const trail = [['Home', '/'], ['Services', '/services'], ...(k === 8 ? [['Social Media Management', '/services/social-media-management']] : []), [s.navTitle, path]];
   return template({ d: s, s, k, path, trail, name: s.navTitle, cls: 'night', art: k === 8 ? rally : scene([k, 1], k === 7 ? '380 -30 800 680' : k === 4 ? '30 -30 800 680' : '200 -30 800 680', { light: 3 }),
     area: [{ '@type': 'City', name: 'Pune' }, { '@type': 'City', name: 'Mumbai' }, { '@type': 'City', name: 'Nashik' }, { '@type': 'Country', name: 'India' }],
-    more: [{ '@context': 'https://schema.org', '@type': 'VideoObject', name: s.hero.title, description: s.metaDescription, thumbnailUrl: `${SITE}/og/${ogName(s.overview.image)}.jpg`, contentUrl: SITE + s.hero.video, uploadDate: '2025-01-01' }] }); };
+    more: [{ '@context': 'https://schema.org', '@type': 'VideoObject', name: s.hero.title, description: s.metaDescription, thumbnailUrl: `${SITE}/og/${ogName(s.overview.image)}.jpg`, contentUrl: SITE + s.hero.video, uploadDate: videoAdded(s.hero.video) }] }); };
 
 const cityPage = l => { const s = services.find(x => x.slug === l.service), k = SWITCH[s.slug], city = cityName(l.location), path = `/services/${l.slug}`;
   return template({ d: l, s, k, path, city, name: l.hero.title, cls: 'city', trail: [['Home', '/'], ['Services', '/services'], [s.navTitle, url(s)], [city, path]],
